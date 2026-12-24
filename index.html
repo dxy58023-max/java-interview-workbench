@@ -1,0 +1,1400 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Java 后端面试备考工作台</title>
+<style>
+
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --surface-2:#f1f3f6; --border:#e3e6eb; --border-strong:#cfd4dc;
+  --text:#1c2330; --muted:#5f6b7a; --faint:#8a94a3;
+  --accent:#2f5bea; --accent-weak:#eaf0ff; --accent-text:#ffffff;
+  --ok:#178a4c; --ok-weak:#e5f6ec; --warn:#b26a00; --warn-weak:#fff4e0; --bad:#c8323a; --bad-weak:#fdebec;
+  --code-bg:#f4f6f9; --code-text:#24292f; --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  --radius:12px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+[data-theme="dark"]{
+  --bg:#0f1217; --surface:#171b22; --surface-2:#1e232c; --border:#2a303b; --border-strong:#3a4250;
+  --text:#e6e9ef; --muted:#9aa4b2; --faint:#6f7a89;
+  --accent:#6d8dff; --accent-weak:#1d2742; --accent-text:#0b1020;
+  --ok:#4cc47f; --ok-weak:#14301f; --warn:#e3a33a; --warn-weak:#33270f; --bad:#f07178; --bad-weak:#3a1a1d;
+  --code-bg:#11151b; --code-text:#d6dbe3; --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:0 5px}
+h1,h2,h3,h4{margin:0;line-height:1.35;font-weight:650}
+p{margin:0}
+a{color:var(--accent)}
+
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:saturate(160%) blur(10px);border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:1180px;margin:0 auto;padding:12px 20px 0}
+.brand-row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:14px;flex:none}
+.brand h1{font-size:18px}
+.brand .sub{font-size:12.5px;color:var(--muted)}
+.brand-actions{display:flex;gap:8px;flex:none}
+.tabs{display:flex;gap:2px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:transparent;color:var(--muted);padding:10px 14px;border-bottom:2px solid transparent;white-space:nowrap;font-size:14.5px}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tab .badge{margin-left:6px;font-size:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:0 7px;color:var(--muted)}
+
+main{max-width:1180px;margin:0 auto;padding:22px 20px 80px}
+.view{display:none}
+.view.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:16.5px;margin-bottom:6px}
+.card h3{font-size:15px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.hint{color:var(--muted);font-size:13.5px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.spacer{flex:1}
+
+.btn{border:1px solid var(--border-strong);background:var(--surface);color:var(--text);border-radius:8px;padding:6px 12px;font-size:13.5px;line-height:1.5;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--surface-2);color:var(--text)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn.on-ok{background:var(--ok-weak);border-color:var(--ok);color:var(--ok)}
+.btn.on-warn{background:var(--warn-weak);border-color:var(--warn);color:var(--warn)}
+.btn.on-bad{background:var(--bad-weak);border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.metric .v{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.metric .l{font-size:13px;color:var(--muted)}
+.metric.ok .v{color:var(--ok)} .metric.warn .v{color:var(--warn)} .metric.bad .v{color:var(--bad)}
+
+.bars{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 28px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;font-size:13.5px}
+.bar{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+.bar>span{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .25s}
+.bar-meta{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.field input,.field select,.field textarea,input.txt,select.sel,textarea.ta{border:1px solid var(--border-strong);background:var(--surface);color:var(--text);border-radius:8px;padding:7px 10px;font-size:14px;outline:none;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus,textarea.ta:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-weak)}
+textarea.ta{resize:vertical;min-height:90px;line-height:1.6}
+
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--muted);padding:5px 12px;border-radius:7px;font-size:13.5px}
+.seg button.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow);font-weight:600}
+
+.subtabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:12px}
+.qcard.wrong{border-left:3px solid var(--bad)}
+.qhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.qtitle{font-size:15.5px;font-weight:600;cursor:pointer}
+.qtitle:hover{color:var(--accent)}
+.qmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.tag{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.tag.d-进阶深挖{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
+.tag.d-场景设计{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,var(--border))}
+.tag.s-mastered{color:var(--ok);background:var(--ok-weak);border-color:transparent}
+.tag.s-review{color:var(--warn);background:var(--warn-weak);border-color:transparent}
+.tag.s-wrong{color:var(--bad);background:var(--bad-weak);border-color:transparent}
+.tag.custom{color:var(--accent);background:var(--accent-weak);border-color:transparent}
+.qactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.answer{margin-top:14px;padding-top:12px;border-top:1px dashed var(--border)}
+.answer h4{font-size:13px;color:var(--muted);font-weight:600;margin:10px 0 4px;letter-spacing:.02em}
+.answer ul{margin:4px 0 6px;padding-left:20px}
+.answer li{margin:3px 0}
+.callout{border-radius:8px;padding:9px 12px;margin-top:8px;font-size:14px;border:1px solid var(--border)}
+.callout.follow{background:var(--accent-weak);border-color:transparent}
+.callout.pit{background:var(--warn-weak);border-color:transparent}
+.callout b{font-weight:650}
+.notes{margin-top:10px}
+.notes textarea{min-height:70px}
+.note-status{font-size:12px;color:var(--faint);margin-top:2px;min-height:16px}
+
+pre.code{position:relative;margin:10px 0 0;background:var(--code-bg);color:var(--code-text);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.6;tab-size:4}
+pre.code code{background:none;border:0;padding:0;font-size:inherit}
+.tok-k{color:#a626a4} .tok-s{color:#3a7d2c} .tok-c{color:#8a919c;font-style:italic} .tok-n{color:#b25b00} .tok-a{color:#0b6bcb} .tok-f{color:#0b6bcb}
+[data-theme="dark"] .tok-k{color:#d48ae0} [data-theme="dark"] .tok-s{color:#9ad07f} [data-theme="dark"] .tok-c{color:#7b8494} [data-theme="dark"] .tok-n{color:#e0a35c} [data-theme="dark"] .tok-a{color:#79b8ff} [data-theme="dark"] .tok-f{color:#79b8ff}
+.codewrap{position:relative}
+.codewrap .copy{position:absolute;top:8px;right:8px;z-index:2}
+.codelang{position:absolute;top:8px;left:14px;font-size:11px;color:var(--faint);font-family:var(--mono);text-transform:uppercase}
+
+.steps{list-style:none;margin:10px 0 0;padding:0;counter-reset:st}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.steps li:last-child{border-bottom:0}
+.steps li>div{min-width:0}
+.cmd{min-width:0;max-width:100%}
+.cmd code{min-width:0}
+pre.code{max-width:100%}
+.steps .num{width:28px;height:28px;border-radius:50%;background:var(--accent-weak);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:13px}
+.steps .cmds{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.cmd{display:flex;align-items:center;gap:8px;background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:5px 6px 5px 10px}
+.cmd code{flex:1;background:none;border:0;padding:0;overflow-x:auto;white-space:pre;color:var(--code-text)}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:600;background:var(--surface-2)}
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;margin-top:8px}
+.tablewrap table th:first-child,.tablewrap table td:first-child{white-space:nowrap}
+
+.sprint-row{display:grid;grid-template-columns:28px 70px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);align-items:start}
+.sprint-row:last-child{border-bottom:0}
+.sprint-row input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}
+.sprint-row.done .sfocus{text-decoration:line-through;color:var(--muted)}
+.progress{height:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.progress>span{display:block;height:100%;background:var(--ok);transition:width .25s}
+
+.overlay{position:fixed;inset:0;background:rgba(10,14,20,.5);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.25);width:100%;max-width:680px;padding:20px 22px}
+.modal.wide{max-width:820px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-head h3{font-size:17px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.formgrid .full{grid-column:1/-1}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:all .2s;z-index:200;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.mock-timer{font-family:var(--mono);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;padding:4px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)}
+.mock-timer.warn{color:var(--bad);background:var(--bad-weak);border-color:var(--bad);animation:pulse 1s infinite}
+.mock-timer.paused{color:var(--muted)}
+@keyframes pulse{50%{opacity:.55}}
+.rate-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.rate{border:1px solid var(--border-strong);border-radius:10px;padding:12px;background:var(--surface);text-align:left}
+.rate b{display:block;font-size:15px}
+.rate span{font-size:12.5px;color:var(--muted)}
+.rate.r0:hover{border-color:var(--bad);background:var(--bad-weak)}
+.rate.r60:hover{border-color:var(--warn);background:var(--warn-weak)}
+.rate.r100:hover{border-color:var(--ok);background:var(--ok-weak)}
+.score-big{font-size:52px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.opt-group{display:flex;flex-direction:column;gap:6px}
+.opt-label{font-size:13px;color:var(--muted)}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--accent)}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--border-strong);border-radius:var(--radius)}
+.footer{max-width:1180px;margin:0 auto;padding:0 20px 30px;color:var(--faint);font-size:12.5px}
+.backtop{position:fixed;right:20px;bottom:22px;z-index:40}
+.draft-box{white-space:pre-wrap}
+
+@media (max-width:860px){
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .filters{grid-template-columns:repeat(2,1fr)}
+  .bars{grid-template-columns:1fr}
+  .setup-grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  main{padding:16px 12px 70px}
+  .topbar-inner{padding:10px 12px 0}
+  .brand .sub{display:none}
+  .filters{grid-template-columns:1fr}
+  .formgrid{grid-template-columns:1fr}
+  .rate-grid{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:110px 1fr 76px}
+  .qhead{flex-direction:column}
+  .card{padding:14px}
+  .sprint-row{grid-template-columns:26px 1fr}
+  .sprint-row .sday{grid-column:2}
+  .sprint-row .sbody{grid-column:2}
+}
+@media print{.topbar,.backtop,.btn{display:none!important}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="logo">&lt;/&gt;</div>
+        <div>
+          <h1>Java 后端面试备考工作台</h1>
+          <div class="sub">面向 5～7 年中高级 Java 后端 · 刷题自测 · 错题本 · 限时模拟面试 · 全部数据仅保存在本地</div>
+        </div>
+      </div>
+      <div class="brand-actions">
+        <button class="btn sm" id="headerAddBtn">＋ 自定义加题</button>
+        <button class="btn sm" id="themeBtn">☾ 深色</button>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab" data-view="bank">高频刷题与错题本<span class="badge" id="tabBankCount"></span><span class="badge" id="tabWrongCount" title="错题本"></span></button>
+      <button class="tab" data-view="mock">限时模拟面试</button>
+      <button class="tab" data-view="project">项目深挖模板</button>
+      <button class="tab" data-view="code">手写与线上排查</button>
+      <button class="tab" data-view="plan">7 天冲刺节奏</button>
+      <button class="tab" data-view="io">导入与导出</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="view" id="view-bank">
+    <div class="metrics" id="metrics"></div>
+    <div class="card">
+      <h2>各专题掌握进度</h2>
+      <div class="bars" id="catBars" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>筛选与随机抽查</h2>
+      <div class="subtabs seg" style="margin:8px 0 14px">
+        <button id="viewAllBtn">全部题目</button>
+        <button id="viewWrongBtn">📕 错题本</button>
+      </div>
+      <div class="filters">
+        <label class="field">技术专题<select id="categorySel"></select></label>
+        <label class="field">题目难度<select id="difficultySel"></select></label>
+        <label class="field">掌握状态<select id="statusSel"><option>全部</option><option>未掌握</option><option>待复习</option><option>已掌握</option></select></label>
+        <label class="field">关键词搜索<input id="keywordInput" type="search" placeholder="搜 MVCC、线程池、Redisson、事务、笔记…"></label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="randomBtn">🎲 随机抽一题</button>
+        <button class="btn" id="expandAllBtn">全部展开</button>
+        <button class="btn" id="collapseAllBtn">全部收起</button>
+        <button class="btn" id="addCustomBtn">＋ 自定义加题</button>
+        <button class="btn ghost" id="resetFilterBtn">重置筛选</button>
+      </div>
+      <div class="callout follow" id="pickedBox" style="display:none;margin-top:14px"></div>
+    </div>
+    <div class="between" style="margin:4px 2px 10px"><h2 style="font-size:16px">精选面试题库</h2><span class="muted small" id="listCaption"></span></div>
+    <div id="questionList"></div>
+  </section>
+  <section class="view" id="view-mock"></section>
+  <section class="view" id="view-project"></section>
+  <section class="view" id="view-code"></section>
+  <section class="view" id="view-plan"></section>
+  <section class="view" id="view-io"></section>
+</main>
+<footer class="footer">学习记录（掌握状态、错题本、笔记、自定义题、模拟记录、冲刺打卡）保存在本浏览器 localStorage，可在「导入与导出」中备份或分享。离线单文件，无需联网。</footer>
+
+<div class="overlay" id="customOverlay">
+  <div class="modal wide">
+    <div class="modal-head"><h3 id="customModalTitle">添加自定义题目</h3><button class="btn sm ghost" id="customCloseBtn">✕</button></div>
+    <div class="formgrid">
+      <label class="field full">题目标题 *<input id="cfTitle" type="text" placeholder="例如：线上订单表出现大量慢查询，你如何处理？"></label>
+      <label class="field">技术专题<select id="cfCategory"></select></label>
+      <label class="field">题目难度<select id="cfDifficulty"><option>高频基础</option><option>进阶深挖</option><option>场景设计</option></select></label>
+      <label class="field full">参考回答要点 *（每行一条）<textarea id="cfPoints" rows="5" placeholder="第一条要点&#10;第二条要点&#10;第三条要点"></textarea></label>
+      <label class="field full">面试官追问<textarea id="cfFollow" rows="2"></textarea></label>
+      <label class="field full">常见踩坑 / 加分点<textarea id="cfPitfall" rows="2"></textarea></label>
+      <label class="field">代码语言<select id="cfCodeLang"><option value="java">Java</option><option value="sql">SQL</option><option value="lua">Lua</option><option value="bash">Bash</option><option value="text">纯文本</option></select></label>
+      <label class="field full">代码片段（可选）<textarea id="cfCode" rows="6" style="font-family:var(--mono);font-size:13px"></textarea></label>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" id="customCancelBtn">取消</button><button class="btn primary" id="customSaveBtn">保存</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="importOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3>导入 JSON 数据</h3></div>
+    <p id="importSummary" class="hint"></p>
+    <p class="small muted"><b>合并导入</b>：保留当前本地记录，把文件里的自定义题、笔记、错题、掌握状态等合并进来（同一题以文件内容为准）。<br><b>恢复备份</b>：用文件内容覆盖当前本地记录。</p>
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" id="importCancelBtn">取消</button><button class="btn" id="importReplaceBtn">恢复备份（覆盖）</button><button class="btn primary" id="importMergeBtn">合并导入</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<button class="btn sm backtop" id="backTopBtn">↑ 顶部</button>
+
+<script>
+window.APP_DATA = {"QUESTIONS": [{"id": "jvm-1", "category": "JVM 与 GC", "difficulty": "高频基础", "title": "JVM 运行时内存区域怎么划分？哪些区域会发生 OOM？", "keyPoints": ["线程私有区包括程序计数器、虚拟机栈和本地方法栈；只有程序计数器不会发生 OOM，栈深度溢出抛 `StackOverflowError`，动态扩展失败抛 `OutOfMemoryError`。", "线程共享区包括堆和元空间（JDK 8 起替代永久代，使用本地内存）。堆主要存放对象实例和数组，元空间存放类元信息与运行时常量池中的符号引用。", "直接内存（NIO `ByteBuffer.allocateDirect`）不受堆大小限制，但受 `-XX:MaxDirectMemorySize` 和宿主机物理内存限制，同样会触发 OOM。"], "followUp": "字符串常量池在 JDK 7 和 JDK 8 分别放在哪里？元空间 OOM 一般是什么业务代码引起的？", "pitfall": "只背书名不区分 JDK 7/8 变化；JDK 8 后字符串常量池在堆中，动态代理（CGLib/ASM）不断生成新类才是元空间 OOM 的常见元凶。"}, {"id": "jvm-2", "category": "JVM 与 GC", "difficulty": "进阶深挖", "title": "G1 收集器的回收流程是什么？为什么它能控制停顿时间？", "keyPoints": ["G1 将整个堆划分为大小相等的 Region（1MB~32MB），逻辑上保留分代概念，并引入 Humongous 区存放超过半个 Region 的大对象。", "Mixed GC 流程分为初始标记（STW，借用 Young GC）、并发标记、最终标记（STW，处理 SATB 缓冲区）和筛选回收（STW，按回收价值排序优先回收收益最高的 Region）。", "通过 `-XX:MaxGCPauseMillis` 设定停顿目标，维护每个 Region 的回收耗时与可回收空间估算，在预算时间内挑选最具性价比的 Region 集合（CSet）。"], "followUp": "G1 的 Remembered Set（RSet）和 Card Table 是解决什么问题的？如果并发标记跟不上对象分配速度会发生什么？", "pitfall": "把 `-XX:MaxGCPauseMillis` 说成硬性上限；它只是软目标，调得过小会导致每次回收量太少，最终触发 Full GC 退化。"}, {"id": "jvm-3", "category": "JVM 与 GC", "difficulty": "场景设计", "title": "线上接口突然 RT 飙升且 CPU 跑满，你按什么步骤排查？", "keyPoints": ["先用 `top` 找到高 CPU 的 Java 进程 PID，再用 `top -Hp <pid>` 定位占用最高的线程 TID，把 TID 转成十六进制。", "用 `jstack <pid>` 过滤对应十六进制线程号，区分是业务死循环/正则回溯，还是 `GC Task Thread` 占比过高。", "如果是 GC 线程飙高，立刻用 `jstat -gcutil <pid> 1000 10` 看 Full GC 频率与老年代占比；若内存持续涨，用 `jmap -dump:live,format=b,file=heap.hprof <pid>` 摘取堆转储后离线用 MAT 分析 GC Roots。"], "followUp": "在容器（Docker/K8s）里执行 `jmap` 导致服务卡死怎么避免？Arthas 平时用哪些命令？", "pitfall": "线上高峰直接 `jmap -dump` 会触发 STW 让节点摘流；应先摘除流量或用 `-XX:+HeapDumpOnOutOfMemoryError` 自动留证，平时优先用 Arthas 的 `dashboard`、`thread -n 3`、`trace`。"}, {"id": "jvm-4", "category": "JVM 与 GC", "difficulty": "高频基础", "title": "双亲委派模型的工作原理是什么？有哪些常见打破它的场景？", "keyPoints": ["类加载器收到加载请求时，先委派给父加载器（Application -> Extension/Platform -> Bootstrap），只有父加载器在搜索范围内找不到时，子加载器才自己加载。", "核心作用是防止核心 API（如 `java.lang.Object`、`java.lang.String`）被篡改，并避免同一个类被重复加载。", "典型打破场景：JDBC 等 SPI 机制通过线程上下文类加载器（`Thread.currentThread().getContextClassLoader()`）由父加载器回调子加载器；Tomcat 为隔离不同 Web 应用优先加载自身 `WEB-INF/classes`。"], "followUp": "同一个 `.class` 文件被两个不同的自定义类加载器加载后，`instanceof` 返回什么？", "pitfall": "混淆继承关系和委派关系；类加载器之间是组合（`parent` 字段）而非 Java 类继承。"}, {"id": "conc-1", "category": "并发编程", "difficulty": "高频基础", "title": "线程池的核心参数有哪些？任务提交流程和拒绝策略怎么选？", "keyPoints": ["七大参数：`corePoolSize`、`maximumPoolSize`、`keepAliveTime`、`unit`、`workQueue`、`threadFactory`、`handler`。", "提交流程：先创建核心线程 -> 满后入阻塞队列 -> 队列满后创建非核心线程直至最大线程数 -> 全满触发拒绝策略。", "生产环境禁止直接用 `Executors.newFixedThreadPool` 或 `newCachedThreadPool`（无界队列或无限线程易 OOM），应使用有界队列并给线程命名，拒绝策略按业务选 `CallerRunsPolicy`（削峰反压）或自定义落库/告警。"], "followUp": "IO 密集型和 CPU 密集型任务如何估算线程数？`CallerRunsPolicy` 在高并发下有什么隐患？", "pitfall": "以为队列满之前就会扩容到 `maximumPoolSize`；另外 `CallerRunsPolicy` 若由 Tomcat 主线程执行慢任务，会直接拖垮整台机器的 HTTP 响应。"}, {"id": "conc-2", "category": "并发编程", "difficulty": "进阶深挖", "title": "`synchronized` 的锁升级过程与 `ReentrantLock` 有什么区别？", "keyPoints": ["`synchronized` 在对象头 Mark Word 中记录锁状态，经历无锁 -> 偏向锁（JDK 15 起默认废弃）-> 轻量级锁（CAS 自旋）-> 重量级锁（依托 OS Mutex 的 Monitor）。", "`ReentrantLock` 基于 AQS（`state` + CLH 双向同步队列）实现，支持公平/非公平锁、可中断锁（`lockInterruptibly`）、超时获取（`tryLock`）以及多个条件队列（`Condition`）。", "日常简单同步优先用 `synchronized`（JVM 自动释放且有锁消除、锁粗化优化）；需要超时控制、读写分离或精细条件唤醒时选 `ReentrantLock`。"], "followUp": "锁升级之后还能降级吗？`ReentrantLock` 的非公平锁为什么吞吐量通常比公平锁高？", "pitfall": "把 `ReentrantLock` 忘在 `finally` 中 `unlock()`；回答非公平锁优势时要提到减少了线程上下文切换和唤醒开销。"}, {"id": "conc-3", "category": "并发编程", "difficulty": "高频基础", "title": "`volatile` 能保证什么？为什么不能替代 `synchronized` 做自增？", "keyPoints": ["`volatile` 保证两点：可见性（写后立即刷回主内存并使其他核缓存行失效）和有序性（通过插入内存屏障禁止指令重排序）。", "它不保证复合操作的原子性：`count++` 包含读、加一、写回三步，多线程交错执行仍会出现丢更新。", "典型用法是状态标志位和双重检查锁定（DCL）单例中的对象引用，防止对象半初始化被其他线程读到。"], "followUp": "CAS 的 ABA 问题怎么解决？`LongAdder` 为什么在高并发计数下比 `AtomicLong` 快？", "pitfall": "以为给对象引用加 `volatile` 就能让对象内部字段都线程安全；实际上只保证引用本身的可见性和禁止重排。"}, {"id": "conc-4", "category": "并发编程", "difficulty": "进阶深挖", "title": "`ThreadLocal` 的底层原理是什么？为什么在线程池下容易内存泄漏？", "keyPoints": ["每个 `Thread` 内部持有一个 `ThreadLocalMap`，Key 是对 `ThreadLocal` 实例的弱引用（`WeakReference`），Value 是强引用的业务对象。", "当外部不再强引用 `ThreadLocal` 时，GC 会回收 Key，导致 Entry 变成 `key == null` 但 Value 仍被当前线程强引用；若线程来自线程池长期存活，Value 就无法回收。", "标准做法是在 `try-finally` 中显式调用 `threadLocal.remove()`，既防内存泄漏，也防线程复用导致上一个请求的用户上下文串号。"], "followUp": "为什么 Key 要设计成弱引用而不是强引用？父子线程或线程池异步任务如何传递上下文（如 TraceId）？", "pitfall": "只记住了内存泄漏，忽略了线程池复用带来的「脏数据串号」——在真实线上事故里，用户身份串号比 OOM 更致命。"}, {"id": "mysql-1", "category": "MySQL 与索引", "difficulty": "高频基础", "title": "InnoDB 为什么用 B+ 树做索引？聚簇索引和二级索引有什么区别？", "keyPoints": ["B+ 树非叶子节点只存键值和指针，单页（16KB）能存更多索引项，树高通常只有 3~4 层，极大减少磁盘 I/O；叶子节点通过双向链表串联，天然适合范围查询和排序。", "聚簇索引（主键索引）的叶子节点直接存整行数据；二级索引的叶子节点存的是主键值，查非索引列时需要回表再查一次聚簇索引。", "如果查询的所有字段都在二级索引中（覆盖索引），`Extra` 显示 `Using index`，无需回表。"], "followUp": "为什么推荐自增整型主键而不是 UUID？索引下推（ICP）在哪个阶段过滤数据？", "pitfall": "把哈希索引和 B+ 树对比漏掉「不支持范围查询和最左前缀匹配」；UUID 随机插入会导致频繁页分裂和二级索引体积膨胀。"}, {"id": "mysql-2", "category": "MySQL 与索引", "difficulty": "进阶深挖", "title": "InnoDB 的 MVCC 是怎么实现可重复读（RR）的？能完全避免幻读吗？", "keyPoints": ["每行记录隐藏 `trx_id`（最近修改事务 ID）和 `roll_pointer`（指向 Undo Log 版本链）；事务首次快照读时生成 ReadView，记录活跃事务列表和上下界。", "在 RC 隔离级别下每次 `SELECT` 都会重新生成 ReadView；在 RR 隔离级别下整个事务复用第一次生成的 ReadView，从而实现可重复读。", "快照读靠 MVCC 防幻读，当前读（`SELECT ... FOR UPDATE`、`UPDATE`、`DELETE`）靠 Next-Key Lock（记录锁 + 间隙锁）防幻读；但同一事务内先快照读、再更新别人新插入的数据、再快照读，仍可能看到幻影行。"], "followUp": "Undo Log、Redo Log 和 Binlog 各自的作用是什么？两阶段提交（2PC）解决什么问题？", "pitfall": "笼统地说「MySQL RR 彻底解决了幻读」；准确答法是区分快照读和当前读，并点出混用场景。"}, {"id": "mysql-3", "category": "MySQL 与索引", "difficulty": "高频基础", "title": "常见索引失效场景有哪些？做慢 SQL 优化你一般看 `EXPLAIN` 哪些字段？", "keyPoints": ["常见失效：违反最左前缀、索引列上做函数/计算、隐式类型转换（如字符串列传数字）、`LIKE '%abc'` 前导通配符、`OR` 两侧未全建索引、数据区分度太低导致优化器选全表扫描。", "`EXPLAIN` 重点看 `type`（至少到 `range`/`ref`，避免 `ALL`）、`key`（实际命中索引）、`rows`（预估扫描行数）和 `Extra`（警惕 `Using filesort`、`Using temporary`）。", "深分页（`LIMIT 100000, 20`）优先用游标分页（记录上次最大 ID）或延迟关联（先查主键再回表）。"], "followUp": "联合索引 `(a, b, c)` 执行 `WHERE a = 1 AND b > 2 AND c = 3` 能用到哪几列？", "pitfall": "只背「用了 `!=` 或 `IS NOT NULL` 一定不走索引」；是否走索引最终取决于优化器基于成本（CBO）的估算。"}, {"id": "mysql-4", "category": "MySQL 与索引", "difficulty": "场景设计", "title": "业务表数据量涨到几千万，除了分库分表还有哪些优先手段？", "keyPoints": ["先排查 SQL 与索引、归档冷数据（按时间迁到历史表或对象存储）、读写分离、引入 Redis 或 ES 承接高频读与复杂检索。", "真到单表写入瓶颈或维护成本过高时再考虑水平分表，分片键优先选高频查询维度（如 `user_id`、`tenant_id`）或按时间分区。", "分库分表后要提前设计好全局唯一 ID（雪花算法/号段模式）、跨分片分页汇总（异构索引表或 ES）以及分布式事务方案。"], "followUp": "如果按 `order_id` 分表，但后台运营要按 `merchant_id` 和时间范围查订单怎么解？", "pitfall": "一听数据量大就张口分库分表；面试官更看重成本意识——能用归档、索引和 ES 解决的，绝不轻易引入分库分表复杂度。"}, {"id": "redis-1", "category": "Redis 与缓存", "difficulty": "高频基础", "title": "缓存穿透、缓存击穿、缓存雪崩分别是什么？怎么落地防护？", "keyPoints": ["穿透（查根本不存在的 Key，请求直打 DB）：布隆过滤器拦截 + 缓存短 TTL 空值 + 参数合法性校验。", "击穿（单个热点 Key 过期的瞬间大量并发打到 DB）：互斥锁（如 Redis 分布式锁）单线程重建缓存，或热点数据逻辑过期异步刷新。", "雪崩（大量 Key 同时过期或 Redis 宕机）：过期时间加随机抖动 + 多级缓存（本地 Caffeine + Redis）+ 集群高可用与限流降级。"], "followUp": "布隆过滤器不支持删除元素怎么办？缓存空值如果遇到恶意随机 Key 攻击会有什么副作用？", "pitfall": "把击穿和穿透说反；记得补充热点 Key 永不过期/异步续期方案比纯互斥锁更适合读多写少的高并发接口。"}, {"id": "redis-2", "category": "Redis 与缓存", "difficulty": "进阶深挖", "title": "数据库和 Redis 双写一致性怎么保证？先删缓存还是先更库？", "keyPoints": ["常见推荐方案是 Cache-Aside：先更新数据库，再删除缓存（删除比更新缓存更幂等，也避免并发写覆盖）。", "并发读写下仍存在极小概率旧值回填（缓存刚好失效 -> 读旧 DB -> 写新 DB 并删缓存 -> 读线程回写旧值），可通过设置合理 TTL 兜底，或延迟双删降低概率。", "强一点的最终一致性用 Canal 订阅 MySQL Binlog 异步删缓存，自带重试机制，解耦业务代码；要求强一致的数据则直接读主库或加分布式读写锁。"], "followUp": "如果先更库成功了，删缓存因为网络抖动失败了怎么补偿？", "pitfall": "宣称某方案能「100% 保证强一致且无性能损耗」；分布式系统下一致性与吞吐量必然有取舍，要明确讲出业务容忍度。"}, {"id": "redis-3", "category": "Redis 与缓存", "difficulty": "高频基础", "title": "Redis 为什么单线程处理命令还这么快？RDB 和 AOF 怎么选？", "keyPoints": ["快的原因：纯内存操作、高效数据结构（SDS、跳表、压缩列表/listpack）、单线程避免锁竞争和上下文切换、基于 epoll 的 I/O 多路复用（Redis 6.0 后网络读写引入多线程，命令执行仍单线程）。", "RDB 是全量快照，恢复快、文件小，但可能丢失最后一次快照后的数据，`bgsave` fork 瞬间若内存大可能有抖动。", "AOF 记录写命令，配合 `everysec` 最多丢 1 秒数据；生产通常开启 Redis 4.0+ 的混合持久化（RDB 头 + 增量 AOF），兼顾恢复速度与数据安全。"], "followUp": "Redis 里如果出现大 Key（BigKey）会造成什么危害？怎么在线排查和拆分？", "pitfall": "忽略大 Key 删除也会阻塞主线程；删除大 Key 应该用 `UNLINK` 异步释放，或分批 `HSCAN`/`SSCAN` 删除。"}, {"id": "redis-4", "category": "Redis 与缓存", "difficulty": "进阶深挖", "title": "用 Redis 实现分布式锁要注意哪些坑？Redisson 看门狗怎么工作？", "keyPoints": ["加锁必须原子化：`SET key unique_val NX PX 30000`，避免加锁与设过期分成两条命令导致死锁。", "解锁必须校验 `unique_val` 防止误删别人持有的锁，并且把校验与删除放进同一段 Lua 脚本保证原子性。", "业务执行时间超过锁过期时间会引发并发冲突；Redisson 未显式指定 `leaseTime` 时会启动 WatchDog，每 `lockWatchdogTimeout / 3`（默认 10 秒）自动续期到 30 秒，进程宕机后则自然过期。"], "followUp": "Redis 主从异步复制时，主节点刚加锁就宕机，从节点升主丢锁怎么看？业务上怎么兜底？", "pitfall": "在 Redisson 里传了自定义 `leaseTime` 却以为看门狗还会自动续期；传了超时时间后看门狗不会启动。"}, {"id": "spring-1", "category": "Spring 与微服务", "difficulty": "高频基础", "title": "Spring Bean 的生命周期是怎样的？三级缓存怎么解决循环依赖？", "keyPoints": ["核心阶段：实例化（构造方法）-> 属性填充（依赖注入）-> Aware 回调 -> `BeanPostProcessor` 前置处理 -> 初始化（`@PostConstruct`/`InitializingBean`/`init-method`）-> `BeanPostProcessor` 后置处理（AOP 代理通常在此生成）-> 使用 -> 销毁。", "三级缓存：`singletonObjects`（成品池）、`earlySingletonObjects`（半成品池）、`singletonFactories`（对象工厂，用于必要时提前生成代理）。", "A 创建时先把工厂放进三级缓存，填充 B 时 B 回头从三级缓存拿到 A 的早期引用（若有 AOP 则提前创建代理并晋升到二级缓存），从而打破单例 Setter/字段注入的循环依赖。"], "followUp": "为什么构造器注入和 prototype 作用域无法用三级缓存解决循环依赖？为什么不能只用两级缓存？", "pitfall": "答不出三级缓存存在的意义：如果只有二级缓存，就得在实例化后立刻为所有 Bean 创建代理，违背了 Spring 在初始化后置阶段再生成 AOP 代理的设计原则。"}, {"id": "spring-2", "category": "Spring 与微服务", "difficulty": "高频基础", "title": "`@Transactional` 事务失效的常见原因有哪些？传播机制怎么选？", "keyPoints": ["常见失效：方法非 `public`、类内部 `this.method()` 自调用绕过代理、异常被 `try-catch` 吞掉、抛出了受检异常（Checked Exception）但未配 `rollbackFor = Exception.class`、数据库引擎不支持事务、方法未交由 Spring 管理。", "高频传播机制：`REQUIRED`（默认，有则加入无则新建）、`REQUIRES_NEW`（挂起外层新建独立事务，适合记审计日志）、`NESTED`（基于保存点，子事务回滚不影响外层）。", "注意长事务风险：不要把远程 HTTP/RPC 调用、文件上传放进 `@Transactional` 里，避免长时间占着数据库连接池。"], "followUp": "在 `@Transactional` 方法里开多线程执行子任务，子线程抛异常外层会回滚吗？", "pitfall": "事务上下文绑定在 `ThreadLocal` 上，新线程拿不到外层连接，子线程异常不会触发外层自动回滚。"}, {"id": "spring-3", "category": "Spring 与微服务", "difficulty": "进阶深挖", "title": "Spring Boot 自动装配的原理是什么？Starter 怎么自定义？", "keyPoints": ["启动类 `@SpringBootApplication` 组合了 `@EnableAutoConfiguration`，内部通过 `@Import(AutoConfigurationImportSelector.class)` 加载自动配置类。", "Spring Boot 2.7 之前读取 `META-INF/spring.factories`，2.7 起过渡并在 3.0 改为读取 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`。", "所有候选配置类再经过 `@ConditionalOnClass`、`@ConditionalOnMissingBean`、`@ConditionalOnProperty` 等条件注解按需生效，用户自定义 Bean 可轻松覆盖默认配置。"], "followUp": "如果有两个第三方 Starter 都注册了同类型 Bean 导致启动冲突，怎么排查和排除？", "pitfall": "面试还在只背 `spring.factories` 不提 Spring Boot 3 的新文件路径；顺口补一句版本演进会很加分。"}, {"id": "spring-4", "category": "Spring 与微服务", "difficulty": "场景设计", "title": "微服务下接口超时、重试和熔断限流怎么配合设计？", "keyPoints": ["先设置合理的分级超时（网关超时 > 上游服务超时 > 下游依赖超时），避免下游慢查询把上游线程池拖死。", "只对幂等接口（如查询或带幂等键的写请求）开启有限次重试，并配合退避策略，防止雪崩期重试风暴把下游彻底打挂。", "熔断（如 Sentinel / Resilience4j）在慢调用比例或异常比例超阈值时快速失败并返回降级兜底；限流按接口重要度配令牌桶/滑动窗口，保护核心链路。"], "followUp": "OpenFeign 默认超时时间是多少？限流放在网关层和应用层分别解决什么问题？", "pitfall": "对非幂等的下单/扣款接口盲目开 Feign 自动重试，极易导致重复扣款或重复建单。"}, {"id": "dist-1", "category": "分布式与消息队列", "difficulty": "高频基础", "title": "消息队列（RocketMQ / Kafka）怎么保证消息不丢失、不重复、有序？", "keyPoints": ["不丢失三段保障：生产端同步发送或回调确认 + 重试；Broker 端刷盘持久化与主从多副本（如 Kafka `acks=all` + `min.insync.replicas`）；消费端先完成业务落库再手动提交 Offset。", "不重复靠消费端幂等：业务唯一键（订单号 + 状态）建数据库唯一索引、状态机乐观锁更新，或 Redis `SETNX` 判重。", "局部有序：按业务主键（如 `orderId`）哈希路由到同一个 Partition/Queue，且消费端单线程按序处理该队列。"], "followUp": "如果消费端出现几百万消息积压，线上怎么应急处理？", "pitfall": "把「保证不重复」寄希望于 MQ 本身；分布式网络下只能做到 At-Least-Once，幂等必须在消费端业务层兜底。"}, {"id": "dist-2", "category": "分布式与消息队列", "difficulty": "进阶深挖", "title": "分布式事务有哪些常见方案？你们项目里怎么落地的？", "keyPoints": ["刚性事务（如 Seata AT/XA）通过全局锁或两阶段锁定保证强一致，但锁粒度大、吞吐受限，更适合低并发内部管理后台。", "互联网高并发场景优先最终一致性：本地消息表（业务表和消息表同库同事务落库，定时任务扫表投递）或 RocketMQ 事务消息（半消息 + 回查机制）。", "涉及资金、库存扣减且链路复杂时可用 TCC（Try 预留资源、Confirm 确认、Cancel 释放），同时配合定时对账任务做最终兜底。"], "followUp": "TCC 模式下的空回滚、幂等和悬挂问题分别是什么？", "pitfall": "没做过 Seata 却硬背源码细节；不如结合真实项目讲清「本地消息表 + 消费幂等 + 定时对账」的落地闭环。"}, {"id": "dist-3", "category": "分布式与消息队列", "difficulty": "场景设计", "title": "设计一个高并发接口的防重提交与幂等方案，怎么兼顾体验和准确？", "keyPoints": ["前端按钮置灰只是体验优化，后端必须做强制防重。", "方案一（Token 令牌）：进入页面先申请一次性 `requestToken` 存 Redis，提交时通过 Lua 脚本原子校验并删除；适合表单提交。", "方案二（业务唯一键 + 数据库唯一索引）：如 `order_no` 或 `(user_id, biz_type, biz_id)` 唯一约束，配合状态机条件更新（`WHERE id = ? AND status = 'INIT'`），在并发和重试下最稳妥。"], "followUp": "如果用 Redis 做幂等键，业务处理到一半服务挂了，Key 还在导致用户无法重试怎么办？", "pitfall": "只用 Redis 拦 5 秒就以为万事大吉；网络超时重试经常发生在几十秒后，核心交易一定要有数据库唯一索引兜底。"}, {"id": "dist-4", "category": "分布式与消息队列", "difficulty": "场景设计", "title": "如何设计一个支持延迟 30 分钟关闭未支付订单的系统？", "keyPoints": ["中小规模：定时任务按 `status = UNPAID AND create_time < now - 30m` 分批扫描，加索引与分布式锁（如 XXL-JOB 分片广播），简单可靠但精度受扫描周期影响。", "中高并发：使用 RocketMQ 延迟消息（或 5.0 任意时间定时消息）/ RabbitMQ 死信队列，到期触发关单，同时用定时扫表做漏单兜底。", "关单动作必须幂等并加条件更新（仅当仍为未支付才改成已关闭并回滚库存），同时要防「第 29 分 59 秒用户刚好支付回调」的并发竞争。"], "followUp": "为什么不推荐直接用 Redis Keyspace Notifications（过期事件监听）来做订单超时关单？", "pitfall": "Redis 过期回调既不保证准时（惰性删除 + 定期抽样），也不保证可靠送达（发完即忘，消费者断线就丢消息），不能用于核心订单状态流转。"}, {"id": "jvm-5", "category": "JVM 与 GC", "difficulty": "高频基础", "title": "JVM 的垃圾回收算法有哪些？怎么判断对象已经可以回收？", "keyPoints": ["可达性分析：从 GC Roots（栈帧局部变量、静态变量、常量、JNI 引用、同步锁持有对象等）出发遍历引用链，不可达的对象判定为可回收；引用计数法因无法解决循环引用基本不被商用 JVM 使用。", "标记-清除：简单但会产生内存碎片；标记-复制：把存活对象复制到另一块区域，适合存活率低的年轻代（Eden : S0 : S1 = 8 : 1 : 1）；标记-整理：移动存活对象消除碎片，适合老年代。", "分代收集按对象生命周期选择算法：朝生夕死的对象在年轻代用复制算法，熬过多次 Minor GC（默认年龄 15）晋升老年代，老年代用标记-整理或分 Region 的增量复制。"], "followUp": "对象什么时候会直接进入老年代？动态年龄判断是怎么回事？", "pitfall": "漏讲「Survivor 中同年龄对象大小之和超过 Survivor 一半时，大于等于该年龄的对象提前晋升」，这是动态年龄判断的常见加分点。"}, {"id": "jvm-6", "category": "JVM 与 GC", "difficulty": "进阶深挖", "title": "CMS、G1、ZGC 有什么区别？生产环境怎么选收集器？", "keyPoints": ["CMS 基于标记-清除、以最短停顿为目标，分初始标记（STW）、并发标记、重新标记（STW）、并发清除；缺点是内存碎片、并发模式失败会退化成 Serial Old 单线程 Full GC，JDK 9 标记废弃、JDK 14 移除。", "G1 基于 Region，整体标记-整理、局部复制，可预测停顿，JDK 9 起成为服务端默认收集器，适合 4GB 以上堆和大多数业务服务。", "ZGC 使用染色指针 + 读屏障，标记、转移、重定位几乎全程并发，停顿控制在亚毫秒级且与堆大小基本无关，适合超大堆、对延迟极其敏感的场景（JDK 15 起生产可用，JDK 21 引入分代 ZGC）。"], "followUp": "ZGC 的染色指针是怎么回事？为什么读屏障能支持并发移动对象？", "pitfall": "把「低延迟」等同于「高吞吐」；ZGC 会占用一部分 CPU 做并发回收，吞吐量敏感的离线批处理未必选它。"}, {"id": "jvm-7", "category": "JVM 与 GC", "difficulty": "高频基础", "title": "一个对象从 new 出来到被回收，经历了哪些阶段？", "keyPoints": ["创建：类加载检查 -> 分配内存（指针碰撞/空闲列表，配合 TLAB）-> 零值初始化 -> 设置对象头（Mark Word、类型指针）-> 执行构造方法。", "内存布局：对象头 + 实例数据 + 对齐填充（8 字节对齐）；Mark Word 里存哈希码、GC 分代年龄和锁状态。", "回收：不可达后若重写了 finalize 且未执行过，会进入 F-Queue 被 Finalizer 线程执行一次自救机会；finalize 已被废弃，资源释放应使用 try-with-resources 或 Cleaner。"], "followUp": "对象一定分配在堆上吗？什么是逃逸分析和标量替换？", "pitfall": "忽略 TLAB（线程本地分配缓冲）会让多个线程在堆上分配时产生竞争；JIT 的逃逸分析可能让对象在栈上分配或被拆成标量。"}, {"id": "jvm-8", "category": "JVM 与 GC", "difficulty": "场景设计", "title": "线上频繁 Full GC，你如何定位原因并给出优化方案？", "keyPoints": ["先确认现象：用 GC 日志（JDK 9+ 用 -Xlog:gc*）或 jstat 看 Full GC 频率、每次耗时、晋升速率和老年代占用趋势，区分是内存泄漏、大对象、元空间还是 System.gc 显式调用。", "再留证据：通过 -XX:+HeapDumpOnOutOfMemoryError 或低峰期 dump，用 MAT 看 Dominator Tree 和 Leak Suspects，结合业务代码找持有大量对象的集合、缓存、ThreadLocal。", "常见根因与处理：无界本地缓存/静态 Map 泄漏、一次查出几十万行、大报文/大文件加载、连接或流未关闭；修复后评估堆与年轻代比例、晋升阈值和收集器参数，并加上监控告警。"], "followUp": "老年代占用不高却频繁 Full GC，可能是什么原因？", "pitfall": "一上来就调大堆；元空间不足、显式 System.gc、担保失败（promotion failed / concurrent mode failure）都可能触发 Full GC，不先定位根因盲目加内存只会拉长单次停顿。"}, {"id": "conc-5", "category": "并发编程", "difficulty": "进阶深挖", "title": "AQS 的核心原理是什么？ReentrantLock 加锁解锁流程怎么走？", "keyPoints": ["AQS 用一个 volatile int state 表示同步状态，配合 CAS 修改；获取失败的线程被封装成 Node 放入 FIFO 双向同步队列（CLH 变体），通过 LockSupport.park 挂起。", "独占模式：ReentrantLock 非公平锁先 CAS 抢 state，失败则 tryAcquire 判断是否重入（同线程 state+1），再入队并在前驱为头节点时自旋尝试，否则 park；释放时 state 减到 0 后 unpark 后继节点。", "共享模式：Semaphore、CountDownLatch 允许多个线程同时获取；Condition 另有条件队列，await 释放锁并进入条件队列，signal 时转移到同步队列等待重新竞争。"], "followUp": "为什么 AQS 队列用双向链表？线程被中断时排队节点怎么处理？", "pitfall": "只说「AQS 是队列 + CAS」；要能讲出 state、独占/共享、模板方法（tryAcquire/tryRelease 由子类实现）这几个关键词。"}, {"id": "conc-6", "category": "并发编程", "difficulty": "高频基础", "title": "ConcurrentHashMap 在 JDK 7 和 JDK 8 中分别如何保证线程安全？", "keyPoints": ["JDK 7 采用分段锁 Segment，每个 Segment 继承 ReentrantLock，默认 16 段，并发度受段数限制。", "JDK 8 改为 Node 数组 + 链表/红黑树，写入时对桶头节点 CAS 或 synchronized 加锁，锁粒度细化到单个桶；链表长度超过 8 且数组长度不小于 64 时转红黑树。", "读操作基本不加锁：Node 的 val 和 next 用 volatile 修饰；扩容时多线程可以协助迁移（transfer），size 用 baseCount + CounterCell 分散计数。"], "followUp": "ConcurrentHashMap 的 key 和 value 为什么不允许为 null，而 HashMap 可以？", "pitfall": "说 ConcurrentHashMap 完全无锁；JDK 8 在桶冲突时仍会用 synchronized 锁住桶头节点。size 统计也是近似弱一致的。"}, {"id": "conc-7", "category": "并发编程", "difficulty": "进阶深挖", "title": "HashMap 为什么线程不安全？JDK 8 做了哪些改进？", "keyPoints": ["结构：数组 + 链表 + 红黑树，默认容量 16、负载因子 0.75；hash 扰动为 h ^ (h >>> 16)，下标用 (n - 1) & hash。", "JDK 7 头插法在并发扩容时可能形成环形链表导致 get 死循环；JDK 8 改为尾插法，避免了成环，但并发 put 仍可能数据覆盖、size 不准。", "JDK 8 扩容时按 hash & oldCap 是否为 0 拆成低位链和高位链，避免重新计算下标；并发场景应使用 ConcurrentHashMap。"], "followUp": "HashMap 的容量为什么必须是 2 的幂？负载因子为什么是 0.75？", "pitfall": "把 JDK 8 的 HashMap 仍然说成「扩容死循环」；成环问题是 JDK 7 头插法的问题，JDK 8 的问题主要是数据丢失。"}, {"id": "conc-8", "category": "并发编程", "difficulty": "场景设计", "title": "CompletableFuture 如何做多接口并行编排？线程池和异常怎么处理？", "keyPoints": ["并行调用多个下游接口时用 supplyAsync 指定业务线程池，再用 allOf 等待全部完成、anyOf 取最先完成，thenCombine/thenCompose 做结果合并与串行依赖。", "不要使用默认 ForkJoinPool.commonPool 承载阻塞 IO，否则会和并行流等共享线程互相拖累；要自定义有界线程池并透传 TraceId、用户上下文。", "用 orTimeout/completeOnTimeout（JDK 9+）控制超时，exceptionally/handle 做降级兜底；注意异常会被包装成 CompletionException，需要取 getCause。"], "followUp": "allOf 中某个任务抛异常了，其他任务还会继续执行吗？怎么拿到部分成功结果？", "pitfall": "在异步任务里依赖 ThreadLocal 传用户信息却没有做上下文传递，线上会出现用户身份丢失或串号。"}, {"id": "mysql-5", "category": "MySQL 与索引", "difficulty": "进阶深挖", "title": "InnoDB 有哪些锁？记录锁、间隙锁、临键锁分别在什么场景出现？", "keyPoints": ["按粒度分：表锁、行级锁；按模式分共享锁（S）和排他锁（X），还有意向锁（IS/IX）用于表级快速判断是否存在行锁冲突。", "记录锁锁住索引记录；间隙锁锁住索引记录之间的开区间，防止其他事务插入；临键锁 = 记录锁 + 间隙锁，锁住左开右闭区间，是 RR 下防幻读的默认当前读加锁方式。", "加锁依赖索引：等值查询命中唯一索引且记录存在时退化为记录锁；条件没有走索引时会锁住大量记录甚至接近锁全表，容易引发锁等待和死锁。"], "followUp": "RC 和 RR 隔离级别下加锁范围有什么不同？update 一个不存在的记录会加什么锁？", "pitfall": "认为行锁锁的是数据行；InnoDB 行锁实际加在索引上，没有合适索引时会退化。"}, {"id": "mysql-6", "category": "MySQL 与索引", "difficulty": "高频基础", "title": "MySQL 主从复制的原理是什么？主从延迟怎么产生、怎么处理？", "keyPoints": ["主库提交事务时写 Binlog；从库 IO 线程拉取 Binlog 写入 Relay Log，SQL 线程（或并行复制的 worker 线程）重放 Relay Log。", "复制方式：异步复制（默认）、半同步复制（至少一个从库确认收到 Relay Log 才返回）、组复制 MGR。", "延迟原因：从库单线程回放、大事务、从库负载高或配置低、锁等待；处理上开启并行复制、拆分大事务，强一致读走主库，并对 Seconds_Behind_Master 或心跳延迟做监控。"], "followUp": "Binlog 有哪几种格式？为什么生产推荐 ROW 格式？", "pitfall": "把 Seconds_Behind_Master 当精确延迟；它在网络抖动或大事务中并不完全准确，最好用心跳表时间差衡量。"}, {"id": "mysql-7", "category": "MySQL 与索引", "difficulty": "进阶深挖", "title": "Redo Log、Undo Log、Binlog 分别是什么？两阶段提交解决什么问题？", "keyPoints": ["Redo Log 是 InnoDB 物理日志，记录「某页做了什么修改」，循环写，配合 WAL 保证崩溃恢复（crash-safe）和持久性；innodb_flush_log_at_trx_commit=1 时每次提交都刷盘。", "Undo Log 记录修改前的数据，用于事务回滚，并通过 roll_pointer 串成版本链支撑 MVCC。", "Binlog 是 Server 层逻辑日志，追加写，用于主从复制和基于时间点的数据恢复；两阶段提交先把 Redo Log 置为 prepare，再写 Binlog，最后 commit，保证 Redo 与 Binlog 逻辑一致。"], "followUp": "如果没有两阶段提交，先写 Redo 再写 Binlog 或反过来会出现什么问题？", "pitfall": "把 Redo Log 说成记录 SQL 语句；它是物理日志，Binlog 才是逻辑日志。"}, {"id": "mysql-8", "category": "MySQL 与索引", "difficulty": "场景设计", "title": "线上出现数据库死锁或大量锁等待，你怎么排查和避免？", "keyPoints": ["查看最近一次死锁：SHOW ENGINE INNODB STATUS 中的 LATEST DETECTED DEADLOCK，确认两个事务各自持有和等待的锁、执行的 SQL。", "查锁等待：利用 performance_schema.data_lock_waits（8.0）或 information_schema.innodb_trx 找出阻塞源头事务，必要时 kill 长事务。", "预防：事务尽量短小、多个事务按相同顺序访问资源、更新条件走索引、批量更新拆小批、合理降低隔离级别到 RC，并在应用层对死锁异常做有限重试。"], "followUp": "innodb_deadlock_detect 在高并发热点更新下为什么可能成为瓶颈？", "pitfall": "只处理被回滚的事务而不改业务访问顺序，死锁会反复出现；高并发热点行场景死锁检测本身的 CPU 开销也值得关注。"}, {"id": "redis-5", "category": "Redis 与缓存", "difficulty": "高频基础", "title": "Redis 的过期删除策略和内存淘汰策略分别是什么？", "keyPoints": ["过期删除：惰性删除（访问时检查是否过期）+ 定期删除（周期性随机抽样检查并删除过期 Key），两者配合兼顾 CPU 和内存。", "内存淘汰：达到 maxmemory 后触发，常见策略有 noeviction（默认，写报错）、allkeys-lru、volatile-lru、allkeys-lfu、volatile-ttl、allkeys-random 等。", "缓存场景常用 allkeys-lru 或 allkeys-lfu；Redis 的 LRU 是近似采样算法，可用 maxmemory-samples 调整采样数。"], "followUp": "LRU 和 LFU 有什么区别？热点数据访问模式变化快时选哪个？", "pitfall": "把过期删除和内存淘汰混为一谈；过期 Key 即使到了过期时间，也可能在被访问或定期抽样前仍占着内存。"}, {"id": "redis-6", "category": "Redis 与缓存", "difficulty": "进阶深挖", "title": "Redis 主从、哨兵和 Cluster 集群分别解决什么问题？", "keyPoints": ["主从复制：读写分离与数据备份，全量同步（RDB + 复制缓冲区）后进入增量同步（复制积压缓冲区 + offset），主从异步复制可能丢数据。", "哨兵 Sentinel：监控主从、主观/客观下线判断、自动故障转移并通知客户端，解决高可用，但不解决容量和写入扩展。", "Cluster：16384 个哈希槽分布到多个主节点，CRC16(key) % 16384 定位槽，支持水平扩容；跨槽多 Key 操作需用 hash tag {xxx} 保证落在同一槽。"], "followUp": "Cluster 模式下客户端收到 MOVED 和 ASK 重定向分别意味着什么？", "pitfall": "脑裂导致旧主仍接收写入，恢复后数据丢失；可通过 min-replicas-to-write 和 min-replicas-max-lag 降低风险。"}, {"id": "redis-7", "category": "Redis 与缓存", "difficulty": "场景设计", "title": "什么是热点 Key 和大 Key？线上怎么发现和处理？", "keyPoints": ["大 Key：String 值过大或集合元素过多，危害是阻塞主线程、网络带宽打满、删除卡顿、集群数据倾斜；用 redis-cli --bigkeys / --memkeys 或 RDB 分析工具排查。", "大 Key 处理：拆分成多个小 Key、压缩值、用 UNLINK 异步删除、开启 lazyfree 相关配置，业务上避免一次性 HGETALL/SMEMBERS。", "热点 Key：某个 Key 访问量远超其他，导致单分片 CPU/带宽飙升；可用 MONITOR 短时观察、hotkeys（LFU 策略下）、代理层统计发现，处理上做本地缓存、热点 Key 多副本打散（key_1..key_n）和限流。"], "followUp": "线上能直接用 KEYS * 排查大 Key 吗？为什么？", "pitfall": "在生产直接 KEYS * 或 MONITOR 长时间运行会阻塞或拖慢 Redis；应使用 SCAN 或离线分析。"}, {"id": "redis-8", "category": "Redis 与缓存", "difficulty": "进阶深挖", "title": "Redis 的事务、Pipeline 和 Lua 脚本有什么区别？如何实现原子性？", "keyPoints": ["事务 MULTI/EXEC：命令先入队再顺序执行，执行期间不会被其他客户端命令插入；但不支持回滚，某条命令运行时报错不影响其他命令，WATCH 可做乐观锁。", "Pipeline：批量发送命令减少网络 RTT，但不保证原子性，适合批量读写非强一致场景。", "Lua 脚本：整个脚本在 Redis 中原子执行，可包含条件判断，适合分布式锁释放、库存扣减、限流计数等「先判断再修改」场景；脚本要短，避免长时间阻塞。"], "followUp": "Redis 事务为什么不支持回滚？Lua 脚本执行出错会回滚已执行的修改吗？", "pitfall": "以为 MULTI/EXEC 像数据库事务一样出错会回滚；另外 Cluster 下 Lua 脚本涉及的 Key 必须在同一个槽。"}, {"id": "spring-5", "category": "Spring 与微服务", "difficulty": "高频基础", "title": "Spring AOP 的实现原理是什么？JDK 动态代理和 CGLIB 有什么区别？", "keyPoints": ["Spring AOP 基于动态代理：目标类实现了接口时默认用 JDK 动态代理（Proxy + InvocationHandler），否则用 CGLIB 生成子类；Spring Boot 2.x 起默认 proxyTargetClass=true，统一使用 CGLIB。", "通知类型：@Before、@After、@AfterReturning、@AfterThrowing、@Around；多个切面可通过 @Order 控制顺序。", "常见应用：事务、日志、权限、缓存、接口耗时统计；同类内部自调用不会经过代理对象，AOP 不生效。"], "followUp": "final 类或 final 方法能被 CGLIB 代理吗？如何在同类自调用时让 AOP 生效？", "pitfall": "CGLIB 通过继承实现，无法代理 final 类和 final 方法；同类自调用可通过注入自身代理或 AopContext.currentProxy() 解决。"}, {"id": "spring-6", "category": "Spring 与微服务", "difficulty": "高频基础", "title": "Spring MVC 的请求处理流程是怎样的？", "keyPoints": ["请求先到达前端控制器 DispatcherServlet，由它根据 HandlerMapping 找到对应的处理器（Controller 方法）及拦截器链。", "HandlerAdapter 调用处理器，期间完成参数解析（@RequestParam、@RequestBody 由 HttpMessageConverter 转换）、数据绑定与校验。", "处理器返回后，若是视图名则由 ViewResolver 解析渲染；若是 @ResponseBody/@RestController，则直接通过消息转换器（如 Jackson）写成 JSON 响应；异常由 HandlerExceptionResolver（如 @ControllerAdvice）统一处理。"], "followUp": "过滤器和拦截器有什么区别？执行顺序是怎样的？", "pitfall": "过滤器 Filter 属于 Servlet 规范，在 DispatcherServlet 之前执行；拦截器 Interceptor 属于 Spring MVC，能拿到 Handler 信息。顺序是 Filter -> DispatcherServlet -> Interceptor -> Controller。"}, {"id": "spring-7", "category": "Spring 与微服务", "difficulty": "进阶深挖", "title": "Spring Bean 有哪些作用域？单例 Bean 注入原型 Bean 会出现什么问题？", "keyPoints": ["常用作用域：singleton（默认）、prototype，Web 环境下还有 request、session、application。", "单例 Bean 只在创建时注入一次原型 Bean，之后一直持有同一个实例，导致原型 Bean 失去「每次获取新实例」的语义。", "解决方式：使用 @Lookup 方法注入、注入 ObjectProvider/ObjectFactory、实现 ApplicationContextAware 每次 getBean，或用代理 scoped proxy。"], "followUp": "Spring 单例 Bean 是线程安全的吗？Controller 默认是单例吗？", "pitfall": "单例 Bean 本身不保证线程安全，如果持有可变成员变量会被多线程共享；Controller 默认单例，不应在成员变量里保存请求状态。"}, {"id": "spring-8", "category": "Spring 与微服务", "difficulty": "场景设计", "title": "微服务中的注册中心、配置中心和网关分别承担什么职责？Nacos 如何实现配置动态刷新？", "keyPoints": ["注册中心：服务注册与发现、健康检查，Nacos 支持 AP/CP 切换，Eureka 偏 AP，ZooKeeper 偏 CP。", "配置中心：集中管理多环境配置，Nacos 客户端通过长轮询（默认挂起约 30 秒）感知配置变更，配合 @RefreshScope 重建 Bean 实现动态刷新。", "网关（Spring Cloud Gateway）：统一路由、鉴权、限流、灰度、日志；负载均衡由 Spring Cloud LoadBalancer 在客户端完成。"], "followUp": "配置改了但业务 Bean 没刷新，可能是什么原因？", "pitfall": "以为所有注入配置的地方都会自动刷新；未加 @RefreshScope 或把配置值缓存到静态变量/启动时初始化的对象里，都不会生效。"}, {"id": "dist-5", "category": "分布式与消息队列", "difficulty": "高频基础", "title": "CAP 和 BASE 理论是什么？在实际系统中怎么取舍？", "keyPoints": ["CAP：一致性（Consistency）、可用性（Availability）、分区容错性（Partition tolerance）；网络分区不可避免时，只能在 C 和 A 之间取舍。", "CP 系统：ZooKeeper、etcd、Nacos（CP 模式），分区时可能拒绝服务以保证一致；AP 系统：Eureka、Nacos（默认），优先可用但可能读到旧数据。", "BASE：基本可用、软状态、最终一致性，是对大规模分布式系统中一致性和可用性权衡的实践总结，配合消息队列、重试、对账实现最终一致。"], "followUp": "没有网络分区时，系统是不是可以同时满足 C 和 A？", "pitfall": "把 CAP 理解成「三者只能选两个」而忽略分区是前提；另外一致性在 CAP 中指线性一致性，和 ACID 中的一致性不是同一概念。"}, {"id": "dist-6", "category": "分布式与消息队列", "difficulty": "进阶深挖", "title": "分布式 ID 有哪些生成方案？雪花算法有什么问题？", "keyPoints": ["常见方案：UUID（无序、字符串长、不利于索引）、数据库自增/号段模式（依赖数据库，Leaf-segment 双 buffer 优化）、Redis INCR、雪花算法 Snowflake、Leaf-snowflake/美团 Leaf。", "Snowflake 64 位：1 位符号 + 41 位时间戳 + 10 位机器 ID + 12 位序列号，趋势递增、不依赖第三方，但依赖机器时钟。", "时钟回拨会导致 ID 重复，可等待时钟追上、使用备用机器位或扩展位；机器 ID 分配要避免重复（ZooKeeper/数据库分配）。"], "followUp": "订单号用连续自增 ID 暴露给外部有什么风险？怎么处理？", "pitfall": "对外暴露连续 ID 容易被遍历推测业务量；可以对外使用随机化或加密后的编号，内部仍用趋势递增 ID。"}, {"id": "dist-7", "category": "分布式与消息队列", "difficulty": "进阶深挖", "title": "Kafka 为什么吞吐量高？消费者组和 Rebalance 是怎么回事？", "keyPoints": ["高吞吐原因：顺序写磁盘、Page Cache、零拷贝（sendfile）、批量发送与压缩、分区并行。", "一个 Topic 多个 Partition，同一消费者组内一个分区同一时刻只被一个消费者消费，消费者数超过分区数时多出的消费者空闲。", "消费者加入/退出、订阅 Topic 变化或分区数变化会触发 Rebalance，期间消费暂停；频繁 Rebalance 常由处理超时（max.poll.interval.ms）或心跳超时引起。"], "followUp": "Kafka 如何保证分区内有序？消费处理慢导致频繁 Rebalance 怎么优化？", "pitfall": "以为增加消费者就能无限提升消费能力；同一组内消费者数量超过分区数没有意义，应先评估分区数和处理耗时。"}, {"id": "dist-8", "category": "分布式与消息队列", "difficulty": "场景设计", "title": "ZooKeeper、Redis、数据库实现分布式锁各有什么优缺点？怎么选？", "keyPoints": ["Redis 锁：性能高、实现简单，但主从异步复制下有丢锁风险，适合允许极小概率冲突或有业务兜底的高并发场景。", "ZooKeeper 锁：基于临时顺序节点 + Watcher，客户端会话断开节点自动删除，可靠性高；但性能低于 Redis，集群写入依赖多数派。", "数据库锁：基于唯一索引或 for update，实现简单但性能一般、需要处理锁释放和超时；选型看并发量、一致性要求和已有基础设施。"], "followUp": "ZooKeeper 的羊群效应是什么？顺序节点加锁怎么避免？", "pitfall": "所有等待者都监听同一个节点会引发羊群效应；正确做法是每个节点只监听前一个顺序节点。"}, {"id": "sys-1", "category": "系统设计与线上排查", "difficulty": "场景设计", "title": "设计一个秒杀系统，如何防止超卖并抗住瞬时高并发？", "keyPoints": ["前端与接入层：按钮置灰、验证码/答题削峰、CDN 静态化、网关限流；请求层层过滤，尽量把无效流量挡在前面。", "库存扣减：Redis + Lua 脚本原子预扣库存并判断用户是否重复购买，成功后发送 MQ 异步创建订单，数据库用 UPDATE stock = stock - 1 WHERE id = ? AND stock > 0 兜底防超卖。", "兜底与一致性：消费端幂等、订单超时未支付回补库存、Redis 与数据库库存定时对账；热点商品可分桶库存或独立部署，配合熔断降级和压测。"], "followUp": "Redis 预扣成功但 MQ 发送失败怎么办？如何防止黄牛刷单？", "pitfall": "直接让所有请求打数据库扣库存；也要避免 Redis 扣减后异步落库失败造成少卖，需要补偿或对账机制。", "code": {"language": "lua", "content": "-- KEYS[1]: 库存 key   KEYS[2]: 已购用户集合 key   ARGV[1]: userId\nif redis.call('SISMEMBER', KEYS[2], ARGV[1]) == 1 then\n    return -1 -- 重复购买\nend\nlocal stock = tonumber(redis.call('GET', KEYS[1]) or '0')\nif stock <= 0 then\n    return 0 -- 库存不足\nend\nredis.call('DECR', KEYS[1])\nredis.call('SADD', KEYS[2], ARGV[1])\nreturn 1 -- 预扣成功"}}, {"id": "sys-2", "category": "系统设计与线上排查", "difficulty": "场景设计", "title": "如何设计一个短链系统？短码怎么生成，如何支撑高并发跳转？", "keyPoints": ["生成方案：发号器生成全局唯一 ID 后转 62 进制（0-9a-zA-Z），或对长链做哈希（MurmurHash）取短码并处理冲突；也可以预先生成短码池。", "存储：短码 -> 长链映射存数据库并建唯一索引，热点映射放 Redis 缓存，布隆过滤器拦截不存在的短码防止穿透。", "跳转：301 永久重定向会被浏览器缓存，不利于统计；302 临时重定向每次经过服务端，便于统计访问量。还要考虑过期清理、防恶意链接和自定义短码。"], "followUp": "同一个长链多次生成，是返回同一个短码还是不同短码？", "pitfall": "用 MD5 截断后不处理哈希冲突；高并发下应评估冲突概率并设计重试或追加随机串。"}, {"id": "sys-3", "category": "系统设计与线上排查", "difficulty": "场景设计", "title": "线上某个接口突然变慢，你如何一步步定位？", "keyPoints": ["先界定范围：看监控确认是单接口还是整体变慢、是单实例还是全部实例，关联发布时间、流量变化和依赖变更。", "再分层拆解耗时：通过链路追踪（SkyWalking/Pinpoint）或日志耗时埋点，区分是网关、应用自身、数据库、Redis、下游 RPC 还是网络问题。", "深入定位：数据库看慢 SQL 日志和 EXPLAIN、锁等待；应用看 GC 日志、线程栈（是否阻塞在锁/连接池获取）、连接池与线程池队列；下游看超时与重试。定位后先止血（扩容、降级、限流），再修复根因。"], "followUp": "如果链路追踪显示数据库耗时正常，但接口整体很慢，可能是什么原因？", "pitfall": "只盯着 SQL；获取数据库连接等待、线程池排队、序列化大对象、DNS 解析、GC 停顿、日志同步刷盘都可能造成接口慢。"}, {"id": "sys-4", "category": "系统设计与线上排查", "difficulty": "场景设计", "title": "千万级大表要加字段或改索引，如何在线做 DDL 而不影响业务？", "keyPoints": ["先确认 MySQL 版本和 DDL 类型：MySQL 5.6+ 很多操作支持 Online DDL（ALGORITHM=INPLACE, LOCK=NONE），但仍可能在开始和结束阶段短暂持有 MDL 锁。", "长事务会阻塞 MDL 锁，DDL 等待 MDL 又会阻塞后续读写，导致雪崩；执行前检查长事务，设置 lock_wait_timeout，选择低峰期执行。", "不支持 Online DDL 或风险高时，使用 gh-ost 或 pt-online-schema-change：创建影子表、同步增量变更（gh-ost 通过 Binlog）、分批拷贝数据，最后原子切换表名。"], "followUp": "gh-ost 和 pt-osc 的原理有什么区别？", "pitfall": "pt-osc 依赖触发器同步增量，对写入有额外开销；执行 DDL 前没有评估磁盘空间和主从延迟。"}, {"id": "sys-5", "category": "系统设计与线上排查", "difficulty": "进阶深挖", "title": "常见限流算法有哪些？各有什么优缺点？", "keyPoints": ["固定窗口计数：实现简单，但窗口边界前后两个时间段可能叠加产生两倍流量（临界问题）。", "滑动窗口：把窗口划分为多个小格子统计，平滑临界问题，精度取决于格子粒度；滑动日志精度最高但内存开销大。", "漏桶：以恒定速率流出，强行平滑流量，不允许突发；令牌桶：以恒定速率放入令牌，请求拿到令牌才通过，允许一定突发，Guava RateLimiter 和 Sentinel 都有相关实现。"], "followUp": "分布式环境下多实例限流怎么做？Redis + Lua 实现令牌桶要注意什么？", "pitfall": "单机限流在多实例部署下总阈值会被放大；分布式限流要考虑 Redis 调用开销，可用本地预取令牌批量申请。", "code": {"language": "java", "content": "// 单机令牌桶简化实现\npublic class TokenBucket {\n    private final long capacity;\n    private final double refillPerMs;\n    private double tokens;\n    private long lastRefill;\n\n    public TokenBucket(long capacity, double refillPerSecond) {\n        this.capacity = capacity;\n        this.refillPerMs = refillPerSecond / 1000.0;\n        this.tokens = capacity;\n        this.lastRefill = System.currentTimeMillis();\n    }\n\n    public synchronized boolean tryAcquire() {\n        long now = System.currentTimeMillis();\n        tokens = Math.min(capacity, tokens + (now - lastRefill) * refillPerMs);\n        lastRefill = now;\n        if (tokens >= 1) {\n            tokens -= 1;\n            return true;\n        }\n        return false;\n    }\n}"}}, {"id": "sys-6", "category": "系统设计与线上排查", "difficulty": "场景设计", "title": "线上服务出现 OOM，你如何区分类型并排查？", "keyPoints": ["先看错误信息区分类型：Java heap space（堆）、GC overhead limit exceeded、Metaspace、Direct buffer memory（直接内存）、unable to create native thread（线程数过多）、Out of swap space 等。", "堆 OOM：通过 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath 自动保留堆转储，用 MAT 分析大对象和 GC Roots 引用链；元空间 OOM 检查动态生成类；直接内存检查 NIO/Netty 是否释放。", "应急处理：先摘除故障实例或重启恢复服务，保留现场；修复后补充内存监控、GC 告警和容量评估，容器环境下注意 JVM 内存与容器 limit 的关系。"], "followUp": "容器中没有设置 MaxRAMPercentage 或堆参数时，JVM 会怎么确定堆大小？", "pitfall": "OOM 后直接重启不保留 dump；unable to create native thread 往往不是堆内存问题，而是线程数、ulimit 或系统内存限制。"}, {"id": "sys-7", "category": "系统设计与线上排查", "difficulty": "高频基础", "title": "TCP 三次握手、四次挥手和 TIME_WAIT 是怎么回事？", "keyPoints": ["三次握手：客户端 SYN -> 服务端 SYN+ACK -> 客户端 ACK，确认双方收发能力并同步初始序列号；两次无法防止历史失效连接请求。", "四次挥手：主动关闭方 FIN -> 被动方 ACK -> 被动方数据发送完后 FIN -> 主动方 ACK；因为 TCP 全双工，两个方向需要分别关闭。", "主动关闭方进入 TIME_WAIT 等待 2MSL，确保最后 ACK 丢失时能重传，并让旧连接报文在网络中消失；大量 TIME_WAIT 或 CLOSE_WAIT 需要分别排查短连接频繁创建或应用未关闭连接。"], "followUp": "服务端出现大量 CLOSE_WAIT 说明什么问题？", "pitfall": "CLOSE_WAIT 多通常是应用程序没有正确 close 连接；TIME_WAIT 多常见于主动关闭方的高频短连接。"}, {"id": "sys-8", "category": "系统设计与线上排查", "difficulty": "进阶深挖", "title": "Linux 下如何快速查看系统负载、内存、磁盘 IO 和网络连接状态？", "keyPoints": ["CPU 与负载：uptime/top 看 load average，top -Hp 看线程，vmstat 1 看上下文切换和运行队列；load 高不一定是 CPU 忙，也可能是 IO 等待。", "内存与磁盘：free -h 看可用内存，注意 buff/cache；iostat -x 1 看 %util、await 判断磁盘瓶颈；df -h 看磁盘空间，df -i 看 inode。", "网络：ss -ant 统计各状态连接数，netstat/ss 查看 TIME_WAIT、CLOSE_WAIT；sar -n DEV 看网卡流量；排查 Java 进程再结合 jstack、jstat、Arthas。"], "followUp": "load average 很高但 CPU 使用率不高，可能是什么原因？", "pitfall": "把 load average 等同于 CPU 使用率；不可中断睡眠（D 状态）的 IO 等待进程也会计入负载。"}], "PROJECT_SCENARIOS": [{"scene": "企业 OA / 审批流与多角色权限", "interviewerAsk": "审批流节点多、会签/或签/转办复杂，列表查询和权限过滤慢怎么优化的？", "answerFrame": "说明表结构拆解（实例表/任务表/历史表分离）、待办查询走覆盖索引或冗余当前处理人字段、复杂多条件审批单列表用异步同步到 ES，权限校验缓存到 Redis 并在角色变更时按版本号失效。", "metric": "待办列表 P95 从秒级压到 150ms 内，数据库 CPU 峰值下降明显"}, {"scene": "财务 / 税务报表与大批量数据导出", "interviewerAsk": "几十万行数据导出或月结汇总，怎么避免把 JVM 内存打爆和拖垮在线业务？", "answerFrame": "同步改异步任务（提交后返回任务 ID，前端轮询或通知下载）、导出用 EasyExcel 流式写 + MyBatis 游标/主键分页查询、报表查询走从库或预聚合宽表，避免大事务和全表 `filesort`。", "metric": "单次 20 万行导出内存占用稳定在百兆内，不再触发 Full GC"}, {"scene": "外包 / 多项目交付中的接口治理与稳定性", "interviewerAsk": "接手历史遗留代码或者跨团队对接第三方系统，怎么快速稳住线上质量？", "answerFrame": "先补齐关键链路日志与 TraceId、对外调接口统一收口超时与降级策略、把高频慢 SQL 和 N+1 查询拉清单逐个治理，再用本地消息表/重试补偿把跨系统数据不一致兜住。", "metric": "线上慢接口和第三方超时导致的工单量显著下降，排查定位时间缩短"}], "CODE_SNIPPETS": {"singleton": {"title": "双重检查锁（DCL）线程安全单例", "language": "java", "summary": "核心考点：`volatile` 禁止对象初始化指令重排，外层判空避免每次都走同步锁。", "code": "public final class AppConfigManager {\n    private static volatile AppConfigManager instance;\n\n    private AppConfigManager() {}\n\n    public static AppConfigManager getInstance() {\n        if (instance == null) {\n            synchronized (AppConfigManager.class) {\n                if (instance == null) {\n                    instance = new AppConfigManager();\n                }\n            }\n        }\n        return instance;\n    }\n}"}, "lru": {"title": "基于 LinkedHashMap 的轻量 LRU 缓存", "language": "java", "summary": "核心考点：`accessOrder = true` 开启按访问排序；若面试要求手写双向链表 + HashMap，也能先讲思路再补节点增删。", "code": "import java.util.LinkedHashMap;\nimport java.util.Map;\n\npublic class LruCache<K, V> extends LinkedHashMap<K, V> {\n    private final int capacity;\n\n    public LruCache(int capacity) {\n        super(capacity, 0.75f, true);\n        this.capacity = capacity;\n    }\n\n    @Override\n    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {\n        return size() > capacity;\n    }\n}"}, "threadpool": {"title": "生产级自定义线程池模板", "language": "java", "summary": "核心考点：显式有界队列、自定义线程名方便 `jstack` 排查、记录拒绝日志而不是静默丢弃。", "code": "ThreadPoolExecutor bizExecutor = new ThreadPoolExecutor(\n    8,\n    16,\n    60L,\n    TimeUnit.SECONDS,\n    new ArrayBlockingQueue<>(500),\n    r -> {\n        Thread t = new Thread(r);\n        t.setName(\"biz-async-\" + t.getId());\n        return t;\n    },\n    (r, executor) -> {\n        log.warn(\"bizExecutor rejected task, queueSize={}\", executor.getQueue().size());\n        throw new RejectedExecutionException(\"Task rejected by bizExecutor\");\n    }\n);"}, "redis-lock": {"title": "Redis 分布式锁安全释放 Lua 脚本", "language": "lua", "summary": "核心考点：校验锁归属与删除锁必须在同一段 Lua 脚本里执行，防止锁超时后误删其他节点的锁。", "code": "-- KEYS[1]: 锁的 key\n-- ARGV[1]: 当前请求加锁时生成的唯一标识 (如 UUID + threadId)\nif redis.call(\"get\", KEYS[1]) == ARGV[1] then\n    return redis.call(\"del\", KEYS[1])\nelse\n    return 0\nend"}}, "SPRINT_PLAN": [{"day": "第 1 天", "focus": "JVM 内存、GC 与线上排查", "task": "梳理内存模型、G1 流程、OOM/CPU 飙高排查命令链，自己口述一遍真实排查步骤。", "output": "整理 1 页线上排障命令速查卡"}, {"day": "第 2 天", "focus": "Java 并发与线程池", "task": "攻克线程池参数与拒绝策略、AQS/ReentrantLock、synchronized、volatile、ThreadLocal。", "output": "手写 1 遍 DCL 单例和线程池配置"}, {"day": "第 3 天", "focus": "MySQL 索引、锁与 MVCC", "task": "画清 B+ 树回表、最左前缀、EXPLAIN 字段、RR 隔离级别下 MVCC + 间隙锁原理。", "output": "复盘 2 条自己优化过的慢 SQL"}, {"day": "第 4 天", "focus": "Redis 缓存架构与分布式锁", "task": "梳理穿透/击穿/雪崩、缓存双写一致性、持久化与 BigKey、Redisson 锁原理。", "output": "能讲清自己项目里的缓存淘汰和防击穿策略"}, {"day": "第 5 天", "focus": "Spring 原理与微服务治理", "task": "过一遍 Bean 生命周期、三级缓存、事务失效、Spring Boot 自动装配、限流熔断重试。", "output": "背熟 6 个 `@Transactional` 失效坑点"}, {"day": "第 6 天", "focus": "消息队列、分布式事务与场景设计", "task": "演练 MQ 三保（不丢/不重/有序）、本地消息表/事务消息、幂等设计、延迟关单。", "output": "能 3 分钟画清 1 套高并发下单防重链路"}, {"day": "第 7 天", "focus": "项目深挖 + 全真模拟口述", "task": "挑 2 个最有代表性的项目按 STAR + 量化数据串讲，用本页「随机抽题」限时自测 10 题。", "output": "沉淀 3 分钟自我介绍 + 2 个亮点项目讲稿"}], "EXTRA_SNIPPETS": {"rate-limit": {"title": "令牌桶 / 滑动窗口限流思路代码", "language": "java", "summary": "核心考点：令牌桶按固定速率补充令牌、允许一定突发；滑动窗口把时间切成多个小格子统计请求数，缓解固定窗口的临界问题。分布式场景可用 Redis + Lua 保证原子性。", "code": "/**\n * 单机令牌桶：capacity 为桶容量（允许的最大突发），refillPerSecond 为每秒补充令牌数。\n */\npublic class TokenBucketLimiter {\n    private final long capacity;\n    private final double refillPerSecond;\n    private double tokens;\n    private long lastRefillNanos;\n\n    public TokenBucketLimiter(long capacity, double refillPerSecond) {\n        this.capacity = capacity;\n        this.refillPerSecond = refillPerSecond;\n        this.tokens = capacity;\n        this.lastRefillNanos = System.nanoTime();\n    }\n\n    public synchronized boolean tryAcquire() {\n        refill();\n        if (tokens >= 1) {\n            tokens -= 1;\n            return true;\n        }\n        return false;\n    }\n\n    private void refill() {\n        long now = System.nanoTime();\n        double added = (now - lastRefillNanos) / 1_000_000_000.0 * refillPerSecond;\n        if (added > 0) {\n            tokens = Math.min(capacity, tokens + added);\n            lastRefillNanos = now;\n        }\n    }\n}\n\n/**\n * 单机滑动窗口：windowMillis 为窗口大小，slices 为窗口内的小格子数，maxRequests 为窗口内允许的最大请求数。\n */\npublic class SlidingWindowLimiter {\n    private final long windowMillis;\n    private final int slices;\n    private final long sliceMillis;\n    private final int maxRequests;\n    private final int[] counters;\n    private long currentSliceStart;\n    private int cursor;\n\n    public SlidingWindowLimiter(long windowMillis, int slices, int maxRequests) {\n        this.windowMillis = windowMillis;\n        this.slices = slices;\n        this.sliceMillis = windowMillis / slices;\n        this.maxRequests = maxRequests;\n        this.counters = new int[slices];\n        this.currentSliceStart = System.currentTimeMillis();\n    }\n\n    public synchronized boolean tryAcquire() {\n        slide(System.currentTimeMillis());\n        int total = 0;\n        for (int c : counters) {\n            total += c;\n        }\n        if (total >= maxRequests) {\n            return false;\n        }\n        counters[cursor]++;\n        return true;\n    }\n\n    private void slide(long now) {\n        long passed = (now - currentSliceStart) / sliceMillis;\n        if (passed <= 0) {\n            return;\n        }\n        if (passed >= slices) {\n            java.util.Arrays.fill(counters, 0);\n            cursor = 0;\n        } else {\n            for (int i = 0; i < passed; i++) {\n                cursor = (cursor + 1) % slices;\n                counters[cursor] = 0;\n            }\n        }\n        currentSliceStart += passed * sliceMillis;\n    }\n}"}, "producer-consumer": {"title": "手写生产者消费者 / 简易阻塞队列", "language": "java", "summary": "核心考点：用 ReentrantLock + 两个 Condition（notFull / notEmpty）实现有界阻塞队列；等待条件必须放在 while 循环里判断，防止虚假唤醒；也可以直接说 ArrayBlockingQueue 内部就是这样实现的。", "code": "import java.util.LinkedList;\nimport java.util.concurrent.locks.Condition;\nimport java.util.concurrent.locks.ReentrantLock;\n\npublic class SimpleBlockingQueue<T> {\n    private final LinkedList<T> queue = new LinkedList<>();\n    private final int capacity;\n    private final ReentrantLock lock = new ReentrantLock();\n    private final Condition notFull = lock.newCondition();\n    private final Condition notEmpty = lock.newCondition();\n\n    public SimpleBlockingQueue(int capacity) {\n        this.capacity = capacity;\n    }\n\n    public void put(T item) throws InterruptedException {\n        lock.lockInterruptibly();\n        try {\n            while (queue.size() == capacity) {\n                notFull.await(); // 队列满，生产者等待\n            }\n            queue.addLast(item);\n            notEmpty.signal();   // 唤醒一个消费者\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    public T take() throws InterruptedException {\n        lock.lockInterruptibly();\n        try {\n            while (queue.isEmpty()) {\n                notEmpty.await(); // 队列空，消费者等待\n            }\n            T item = queue.removeFirst();\n            notFull.signal();     // 唤醒一个生产者\n            return item;\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    public int size() {\n        lock.lock();\n        try {\n            return queue.size();\n        } finally {\n            lock.unlock();\n        }\n    }\n}\n\nclass ProducerConsumerDemo {\n    public static void main(String[] args) {\n        SimpleBlockingQueue<Integer> queue = new SimpleBlockingQueue<>(10);\n\n        Thread producer = new Thread(() -> {\n            try {\n                for (int i = 1; i <= 20; i++) {\n                    queue.put(i);\n                    System.out.println(\"生产: \" + i);\n                }\n            } catch (InterruptedException e) {\n                Thread.currentThread().interrupt();\n            }\n        }, \"producer\");\n\n        Thread consumer = new Thread(() -> {\n            try {\n                for (int i = 1; i <= 20; i++) {\n                    System.out.println(\"消费: \" + queue.take());\n                }\n            } catch (InterruptedException e) {\n                Thread.currentThread().interrupt();\n            }\n        }, \"consumer\");\n\n        producer.start();\n        consumer.start();\n    }\n}"}}};
+</script>
+<script>
+
+(function () {
+  "use strict";
+
+  /* ======================= 常量与数据 ======================= */
+  var BUILTIN = window.APP_DATA;
+  var CATEGORIES = ["JVM 与 GC", "并发编程", "MySQL 与索引", "Redis 与缓存", "Spring 与微服务", "分布式与消息队列", "系统设计与线上排查"];
+  var DIFFICULTIES = ["高频基础", "进阶深挖", "场景设计"];
+  var STORE_KEY = "javaInterviewWorkbench.v1";
+  var BT = String.fromCharCode(96);
+  var PROJECT_DRAFT_TEMPLATE = [
+    "1. 项目定位：这个系统主要服务【谁/什么业务】，日均请求量/数据规模大概在【量级】，我主要负责【核心模块】。",
+    "2. 遇到的核心问题：在【具体场景】下，原有实现出现了【慢查询 / 重复提交 / 内存打满 / 对账不一致】，导致【具体业务影响】。",
+    "3. 排查与选型：通过【EXPLAIN / Arthas / 日志链路】定位到根因是【具体原因】。当时对比了方案 A 和方案 B，最终选了【落地策略】，原因是【成本/一致性/改造成本权衡】。",
+    "4. 兜底与结果：上线时加了【幂等索引 / 降级开关 / 定时对账】防止异常，最终【核心指标】从【优化前】降到【优化后】。"
+  ].join("\n");
+
+  var TROUBLE_STEPS = [
+    { title: "第一步：看进程与高耗 CPU 线程", detail: "使用 top 定位 Java 进程，再用 top -Hp <pid> 找到异常线程，通过 printf 把线程号转为十六进制。", cmds: ["top", "top -Hp <pid>", "printf \"%x\\n\" <tid>"] },
+    { title: "第二步：抓线程栈定位死循环或死锁", detail: "查看栈顶代码；排查死锁可直接在线程栈里搜 Found one Java-level deadlock。", cmds: ["jstack <pid> | grep -A 30 <hex_tid>", "jstack <pid> > thread_dump.txt", "jstack <pid> | grep -A 40 \"Found one Java-level deadlock\""] },
+    { title: "第三步：观察 GC 与内存增长趋势", detail: "重点看 O（老年代占用）、FGC（Full GC 次数）和 FGCT（Full GC 总耗时）；内存持续上涨时再摘取堆转储离线分析。", cmds: ["jstat -gcutil <pid> 1000 10", "jmap -histo:live <pid> | head -30", "jmap -dump:live,format=b,file=heap.hprof <pid>"] },
+    { title: "第四步：用 Arthas 做无侵入在线诊断", detail: "优先用 thread -n 3 看最忙线程，trace 找慢调用点，watch 观察入参和异常，避免高峰直接 jmap 导致停顿。", cmds: ["dashboard", "thread -n 3", "thread -b", "trace 类名 方法名 '#cost > 200'", "watch 类名 方法名 '{params, returnObj, throwExp}' -x 2"] }
+  ];
+
+  var SNIPPET_ORDER = [
+    ["singleton", "DCL 单例"], ["lru", "LRU 缓存"], ["threadpool", "生产线程池"], ["redis-lock", "分布式锁 Lua"],
+    ["rate-limit", "限流算法"], ["producer-consumer", "生产者消费者"]
+  ];
+  var SNIPPETS = Object.assign({}, BUILTIN.CODE_SNIPPETS, BUILTIN.EXTRA_SNIPPETS);
+
+  /* ======================= 状态 ======================= */
+  function defaultState() {
+    return {
+      version: 1,
+      theme: null,
+      mastery: {},
+      wrong: {},
+      notes: {},
+      custom: [],
+      sprint: {},
+      projectDraft: null,
+      mockHistory: [],
+      prefs: { bankView: "all" }
+    };
+  }
+  var storageOK = true;
+  var state = null;
+  var saveTimer = null;
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); storageOK = true; }
+    catch (e) { storageOK = false; }
+  }
+  function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 250); }
+
+  /* ======================= 工具 ======================= */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function rich(s) {
+    var parts = String(s == null ? "" : s).split(BT);
+    var out = "";
+    var paired = parts.length % 2 === 1;
+    for (var i = 0; i < parts.length; i++) {
+      if (i % 2 === 1 && (paired || i < parts.length - 1)) out += "<code>" + esc(parts[i]) + "</code>";
+      else out += (i > 0 && !paired && i === parts.length - 1 ? BT : "") + esc(parts[i]);
+    }
+    return out;
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+  function copyText(text) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      toast(ok ? "已复制到剪贴板" : "复制失败，请手动选中复制");
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast("已复制到剪贴板"); }, fallback);
+    } else fallback();
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtDate(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function fileStamp() {
+    var d = new Date();
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
+  }
+  function fmtDur(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60); s = s % 60;
+    if (m >= 60) { var h = Math.floor(m / 60); m = m % 60; return h + " 小时 " + m + " 分 " + s + " 秒"; }
+    return m + " 分 " + s + " 秒";
+  }
+  function fmtClock(sec) { sec = Math.max(0, Math.ceil(sec)); return pad(Math.floor(sec / 60)) + ":" + pad(sec % 60); }
+  function download(filename, content, mime) {
+    var blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+  }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function uid(prefix) { return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7); }
+  function cssEsc(s) { return String(s).replace(/["\\]/g, "\\$&"); }
+
+  /* 轻量代码高亮（无依赖） */
+  var JAVA_KW = "abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|goto|if|implements|import|instanceof|int|interface|long|native|new|package|private|protected|public|return|short|static|strictfp|super|switch|synchronized|this|throw|throws|transient|try|void|volatile|while|true|false|null|var|record|yield";
+  var LUA_KW = "and|break|do|else|elseif|end|false|for|function|if|in|local|nil|not|or|repeat|return|then|true|until|while";
+  var SQL_KW = "SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|UPDATE|SET|DELETE|INSERT|INTO|VALUES|LIMIT|ORDER|BY|GROUP|HAVING|JOIN|LEFT|RIGHT|INNER|ON|AS|CREATE|TABLE|INDEX|ALTER|SHOW|ENGINE|STATUS|EXPLAIN|FOR|LOCK|LIKE|BETWEEN|EXISTS|DISTINCT|COUNT|DESC|ASC|BEGIN|COMMIT|ROLLBACK|PRIMARY|KEY|UNIQUE";
+  var BASH_KW = "if|then|else|fi|for|do|done|while|grep|head|top|printf|jstack|jstat|jmap|echo|cat|awk|sed|sort|tail|ps|dashboard|thread|trace|watch";
+  function highlight(code, lang) {
+    lang = (lang || "").toLowerCase();
+    var kw, flags = "g", comment;
+    if (lang === "lua") { kw = LUA_KW; comment = "--[^\\n]*"; }
+    else if (lang === "sql") { kw = SQL_KW; comment = "--[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/"; flags = "gi"; }
+    else if (lang === "bash" || lang === "shell" || lang === "sh") { kw = BASH_KW; comment = "#[^\\n]*"; }
+    else { kw = JAVA_KW; comment = "\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/"; }
+    var re = new RegExp("(" + comment + ")|(\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*')|(@\\w+)|\\b(" + kw + ")\\b|\\b(\\d+(?:\\.\\d+)?[LlFfDd]?)\\b", flags);
+    var out = "", last = 0, m;
+    while ((m = re.exec(code)) !== null) {
+      out += esc(code.slice(last, m.index));
+      var cls = m[1] ? "tok-c" : m[2] ? "tok-s" : m[3] ? "tok-a" : m[4] ? "tok-k" : "tok-n";
+      out += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+      last = m.index + m[0].length;
+      if (m[0].length === 0) re.lastIndex++;
+    }
+    out += esc(code.slice(last));
+    return out;
+  }
+  function codeBlock(code, lang) {
+    return '<div class="codewrap"><button class="btn sm copy" data-copy-code="1">复制</button>' +
+      '<pre class="code"><code>' + highlight(code, lang) + "</code></pre></div>";
+  }
+
+  /* ======================= 题目集合 ======================= */
+  function allQuestions() { return BUILTIN.QUESTIONS.concat(state.custom); }
+  function findQ(id) { var a = allQuestions(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
+  function statusOf(id) { return state.mastery[id] === "mastered" ? "mastered" : state.mastery[id] === "review" ? "review" : "unseen"; }
+  function isWrong(id) { return !!state.wrong[id]; }
+  function inNotebook(id) { return isWrong(id) || statusOf(id) === "review"; }
+  var STATUS_LABEL = { unseen: "未掌握", review: "待复习", mastered: "已掌握" };
+  function notebookCount() { return allQuestions().filter(function (q) { return inNotebook(q.id); }).length; }
+
+  /* 导入合并 / 恢复 */
+  function sanitizeQuestion(q) {
+    if (!q || typeof q !== "object" || !q.title) return null;
+    var out = {
+      id: String(q.id || uid("custom")),
+      category: q.category ? String(q.category) : CATEGORIES[0],
+      difficulty: DIFFICULTIES.indexOf(q.difficulty) >= 0 ? q.difficulty : "高频基础",
+      title: String(q.title),
+      keyPoints: Array.isArray(q.keyPoints) ? q.keyPoints.map(String) : (q.keyPoints ? [String(q.keyPoints)] : []),
+      followUp: q.followUp ? String(q.followUp) : "",
+      pitfall: q.pitfall ? String(q.pitfall) : "",
+      custom: true,
+      createdAt: q.createdAt || Date.now()
+    };
+    if (q.code && q.code.content) out.code = { language: String(q.code.language || "java"), content: String(q.code.content) };
+    return out;
+  }
+  function mergeStateObj(base, incoming, replace) {
+    var d = incoming && incoming.data && typeof incoming.data === "object" ? incoming.data : incoming;
+    if (!d || typeof d !== "object") return base;
+    var builtinIds = {};
+    (BUILTIN.QUESTIONS || []).forEach(function (q) { builtinIds[q.id] = true; });
+    var out = replace ? defaultState() : base;
+    if (replace) out.theme = base.theme;
+    if (d.theme === "dark" || d.theme === "light") out.theme = d.theme;
+    ["mastery", "wrong", "notes", "sprint"].forEach(function (k) {
+      if (d[k] && typeof d[k] === "object" && !Array.isArray(d[k])) {
+        out[k] = replace ? {} : Object.assign({}, out[k]);
+        Object.keys(d[k]).forEach(function (id) {
+          var v = d[k][id];
+          if (k === "mastery" && v !== "review" && v !== "mastered") return;
+          if (k === "notes") v = String(v);
+          if (v === undefined || v === null || v === false) return;
+          out[k][id] = v;
+        });
+      }
+    });
+    if (Array.isArray(d.custom)) {
+      var map = {}, order = [];
+      if (!replace) out.custom.forEach(function (q) { map[q.id] = q; order.push(q.id); });
+      d.custom.forEach(function (raw) {
+        var q = sanitizeQuestion(raw);
+        if (!q || builtinIds[q.id]) return;
+        if (!map[q.id]) order.push(q.id);
+        map[q.id] = q;
+      });
+      out.custom = order.map(function (id) { return map[id]; });
+    }
+    if (typeof d.projectDraft === "string" && (replace || d.projectDraft.trim())) out.projectDraft = d.projectDraft;
+    if (Array.isArray(d.mockHistory)) {
+      var seen = {};
+      var list = replace ? [] : out.mockHistory.slice();
+      list.forEach(function (r) { seen[r.id] = true; });
+      d.mockHistory.forEach(function (r) {
+        if (!r || typeof r !== "object" || typeof r.score !== "number") return;
+        var id = r.id || uid("mock");
+        if (seen[id]) return;
+        seen[id] = true;
+        list.push(Object.assign({}, r, { id: id, items: Array.isArray(r.items) ? r.items : [] }));
+      });
+      list.sort(function (a, b) { return (a.finishedAt || 0) - (b.finishedAt || 0); });
+      out.mockHistory = list;
+    }
+    if (d.prefs && typeof d.prefs === "object") out.prefs = Object.assign({}, out.prefs, d.prefs);
+    return out;
+  }
+  function loadState() {
+    var s = defaultState();
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) s = mergeStateObj(s, JSON.parse(raw), true);
+    } catch (e) { storageOK = false; }
+    return s;
+  }
+
+  /* ======================= 主题 ======================= */
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    $("#themeBtn").textContent = t === "dark" ? "☀ 浅色" : "☾ 深色";
+  }
+  function initTheme() {
+    var t = state.theme;
+    if (t !== "dark" && t !== "light") {
+      t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    }
+    applyTheme(t);
+  }
+
+  /* ======================= 导航 ======================= */
+  function showView(v) {
+    $all(".tab").forEach(function (b) { b.classList.toggle("active", b.dataset.view === v); });
+    $all(".view").forEach(function (s) { s.classList.toggle("active", s.id === "view-" + v); });
+    if (v === "bank") renderBank();
+    if (v === "mock") renderMock();
+    if (v === "project") renderProject();
+    if (v === "code") renderCode();
+    if (v === "plan") renderPlan();
+    if (v === "io") renderIO();
+    window.scrollTo({ top: 0 });
+  }
+
+  /* ======================= 总览 ======================= */
+  function metric(v, l, cls) { return '<div class="metric ' + cls + '"><div class="v">' + esc(v) + '</div><div class="l">' + esc(l) + "</div></div>"; }
+  function renderDashboard() {
+    var qs = allQuestions();
+    var mastered = 0, review = 0, notebook = 0;
+    qs.forEach(function (q) {
+      var s = statusOf(q.id);
+      if (s === "mastered") mastered++;
+      if (s === "review") review++;
+      if (inNotebook(q.id)) notebook++;
+    });
+    $("#metrics").innerHTML =
+      metric(mastered + " / " + qs.length, "已掌握题目", mastered ? "ok" : "") +
+      metric(String(notebook), "错题本题目（错题 + 待复习）", notebook ? "bad" : "") +
+      metric(String(review), "待复习题目", review ? "warn" : "") +
+      metric(String(state.mockHistory.length), "已完成模拟面试", "");
+    $("#catBars").innerHTML = CATEGORIES.map(function (c) {
+      var list = qs.filter(function (q) { return q.category === c; });
+      var done = list.filter(function (q) { return statusOf(q.id) === "mastered"; }).length;
+      var pct = list.length ? Math.round(done / list.length * 100) : 0;
+      return '<div class="bar-row"><span>' + esc(c) + '</span><div class="bar"><span style="width:' + pct + '%"></span></div><span class="bar-meta">' + done + "/" + list.length + " · " + pct + "%</span></div>";
+    }).join("");
+    $("#tabBankCount").textContent = qs.length;
+    $("#tabWrongCount").textContent = notebook;
+  }
+
+  /* ======================= 题库 ======================= */
+  var filters = { category: "全部", difficulty: "全部", keyword: "", status: "全部" };
+  var bankView = "all";
+  var expanded = {};
+  var notesOpen = {};
+  var pickedId = null;
+  var pickedOpen = false;
+
+  function filteredQuestions() {
+    var kw = filters.keyword.trim().toLowerCase();
+    return allQuestions().filter(function (q) {
+      if (bankView === "wrong" && !inNotebook(q.id)) return false;
+      if (filters.category !== "全部" && q.category !== filters.category) return false;
+      if (filters.difficulty !== "全部" && q.difficulty !== filters.difficulty) return false;
+      if (filters.status !== "全部" && STATUS_LABEL[statusOf(q.id)] !== filters.status) return false;
+      if (kw) {
+        var hay = [q.title, q.category, q.difficulty, q.followUp, q.pitfall, (q.keyPoints || []).join(" "), state.notes[q.id] || "", q.code ? q.code.content : ""].join(" ").toLowerCase();
+        if (hay.indexOf(kw) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderBank() {
+    bankView = state.prefs.bankView === "wrong" ? "wrong" : "all";
+    $("#viewAllBtn").classList.toggle("active", bankView === "all");
+    $("#viewWrongBtn").classList.toggle("active", bankView === "wrong");
+    renderDashboard();
+    $("#viewWrongBtn").textContent = "📕 错题本（" + notebookCount() + "）";
+    renderQuestionList();
+    renderPicked();
+  }
+
+  function statusTags(q) {
+    var s = statusOf(q.id);
+    var h = '<span class="tag">' + esc(q.category) + '</span><span class="tag d-' + esc(q.difficulty) + '">' + esc(q.difficulty) + "</span>";
+    h += '<span class="tag s-' + s + '">' + STATUS_LABEL[s] + "</span>";
+    if (isWrong(q.id)) h += '<span class="tag s-wrong">错题本 · ' + esc(fmtDate(state.wrong[q.id]).slice(0, 10)) + "</span>";
+    if (q.custom) h += '<span class="tag custom">自定义</span>';
+    if ((state.notes[q.id] || "").trim()) h += '<span class="tag">有笔记</span>';
+    return h;
+  }
+
+  function answerHtml(q) {
+    var h = '<div class="answer"><h4>参考回答要点</h4><ul>' + (q.keyPoints || []).map(function (k) { return "<li>" + rich(k) + "</li>"; }).join("") + "</ul>";
+    if (q.followUp) h += '<div class="callout follow"><b>面试官追问：</b>' + rich(q.followUp) + "</div>";
+    if (q.pitfall) h += '<div class="callout pit"><b>常见踩坑 / 加分点：</b>' + rich(q.pitfall) + "</div>";
+    if (q.code && q.code.content) h += codeBlock(q.code.content, q.code.language);
+    h += "</div>";
+    return h;
+  }
+
+  function questionCard(q, idx) {
+    var s = statusOf(q.id);
+    var open = !!expanded[q.id];
+    var nOpen = !!notesOpen[q.id];
+    var h = '<article class="qcard' + (inNotebook(q.id) ? " wrong" : "") + '" data-id="' + esc(q.id) + '">';
+    h += '<div class="qhead"><div style="flex:1;min-width:0"><div class="qtitle" data-act="toggle">' + (idx + 1) + ". " + rich(q.title) + '</div><div class="qmeta">' + statusTags(q) + "</div></div></div>";
+    h += '<div class="qactions">';
+    h += '<button class="btn sm ' + (open ? "" : "primary") + '" data-act="toggle">' + (open ? "收起参考答案" : "展开参考答案") + "</button>";
+    h += '<button class="btn sm ' + (s === "mastered" ? "on-ok" : "") + '" data-act="mastered">✓ 已掌握</button>';
+    h += '<button class="btn sm ' + (s === "review" ? "on-warn" : "") + '" data-act="review">↻ 待复习</button>';
+    h += '<button class="btn sm ' + (isWrong(q.id) ? "on-bad" : "") + '" data-act="wrong">' + (isWrong(q.id) ? "✕ 移出错题本" : "＋ 加入错题本") + "</button>";
+    h += '<button class="btn sm ghost" data-act="notes">' + (nOpen ? "收起笔记" : "📝 个人笔记") + "</button>";
+    if (q.custom) h += '<span class="spacer"></span><button class="btn sm" data-act="edit">编辑</button><button class="btn sm danger" data-act="delete">删除</button>';
+    h += "</div>";
+    if (open) h += answerHtml(q);
+    if (nOpen) {
+      h += '<div class="notes"><textarea class="ta" data-note="' + esc(q.id) + '" placeholder="写下自己的理解、项目里的真实案例或容易忘的点，自动保存…">' + esc(state.notes[q.id] || "") + '</textarea><div class="note-status" data-note-status="' + esc(q.id) + '"></div></div>';
+    }
+    h += "</article>";
+    return h;
+  }
+
+  function renderQuestionList() {
+    var list = filteredQuestions();
+    $("#listCaption").textContent = (bankView === "wrong" ? "错题本 · " : "") + "共命中 " + list.length + " 道题，建议先在脑子里组织 1 分钟回答再展开参考要点";
+    if (!list.length) {
+      var nbEmpty = bankView === "wrong" && notebookCount() === 0;
+      $("#questionList").innerHTML = '<div class="empty">' + (nbEmpty ? "错题本还是空的。把答不上来的题「加入错题本」或标为「待复习」，完成模拟面试后未满分的题目也会自动收录。" : "没有匹配的题目，可以调整筛选条件或清空关键词。") + "</div>";
+    } else {
+      $("#questionList").innerHTML = list.map(questionCard).join("");
+    }
+  }
+
+  function renderPicked() {
+    var box = $("#pickedBox");
+    var q = pickedId ? findQ(pickedId) : null;
+    if (!q) { box.style.display = "none"; return; }
+    box.style.display = "block";
+    var s = statusOf(q.id);
+    var h = '<div class="between"><div class="row"><span class="tag custom">随机抽查</span><span class="tag">' + esc(q.category) + '</span><span class="tag d-' + esc(q.difficulty) + '">' + esc(q.difficulty) + '</span><span class="tag s-' + s + '">' + STATUS_LABEL[s] + "</span>" + (inNotebook(q.id) ? '<span class="tag s-wrong">错题本</span>' : "") + '</div><button class="btn sm ghost" data-pick="close">关闭</button></div>';
+    h += '<h3 style="margin-top:10px;font-size:17px">' + rich(q.title) + "</h3>";
+    h += '<div class="qactions"><button class="btn sm primary" data-pick="reveal">' + (pickedOpen ? "隐藏参考要点" : "查看参考要点") + "</button>";
+    h += '<button class="btn sm ' + (s === "mastered" ? "on-ok" : "") + '" data-pick="mastered">✓ 已掌握</button>';
+    h += '<button class="btn sm ' + (s === "review" ? "on-warn" : "") + '" data-pick="review">↻ 待复习</button>';
+    h += '<button class="btn sm ' + (isWrong(q.id) ? "on-bad" : "") + '" data-pick="wrong">' + (isWrong(q.id) ? "移出错题本" : "加入错题本") + "</button>";
+    h += '<button class="btn sm" data-pick="again">换一题</button></div>';
+    if (pickedOpen) h += answerHtml(q);
+    box.innerHTML = h;
+  }
+
+  function pickRandom() {
+    var pool = filteredQuestions();
+    if (!pool.length) { toast("当前筛选没有题目，已从全部题库中抽题"); pool = allQuestions(); }
+    var cands = pool.length > 1 ? pool.filter(function (q) { return q.id !== pickedId; }) : pool;
+    var q = cands[Math.floor(Math.random() * cands.length)];
+    pickedId = q ? q.id : null;
+    pickedOpen = false;
+    renderPicked();
+    var box = $("#pickedBox");
+    if (box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function setStatus(id, next) {
+    if (state.mastery[id] === next) delete state.mastery[id];
+    else state.mastery[id] = next;
+    save();
+  }
+  function toggleWrong(id) {
+    if (state.wrong[id]) { delete state.wrong[id]; toast("已移出错题本"); }
+    else { state.wrong[id] = Date.now(); toast("已加入错题本"); }
+    save();
+  }
+  function refreshAfterChange() { renderBank(); }
+
+  function bindBank() {
+    $("#categorySel").innerHTML = ['<option>全部</option>'].concat(CATEGORIES.map(function (c) { return "<option>" + esc(c) + "</option>"; })).join("");
+    $("#difficultySel").innerHTML = ['<option>全部</option>'].concat(DIFFICULTIES.map(function (c) { return "<option>" + esc(c) + "</option>"; })).join("");
+    $("#categorySel").addEventListener("change", function (e) { filters.category = e.target.value; renderQuestionList(); });
+    $("#difficultySel").addEventListener("change", function (e) { filters.difficulty = e.target.value; renderQuestionList(); });
+    $("#statusSel").addEventListener("change", function (e) { filters.status = e.target.value; renderQuestionList(); });
+    $("#keywordInput").addEventListener("input", function (e) { filters.keyword = e.target.value; renderQuestionList(); });
+    $("#resetFilterBtn").addEventListener("click", function () {
+      filters = { category: "全部", difficulty: "全部", keyword: "", status: "全部" };
+      $("#categorySel").value = "全部"; $("#difficultySel").value = "全部"; $("#statusSel").value = "全部"; $("#keywordInput").value = "";
+      renderQuestionList();
+    });
+    $("#viewAllBtn").addEventListener("click", function () { state.prefs.bankView = "all"; save(); renderBank(); });
+    $("#viewWrongBtn").addEventListener("click", function () { state.prefs.bankView = "wrong"; save(); renderBank(); });
+    $("#randomBtn").addEventListener("click", pickRandom);
+    $("#expandAllBtn").addEventListener("click", function () { filteredQuestions().forEach(function (q) { expanded[q.id] = true; }); renderQuestionList(); });
+    $("#collapseAllBtn").addEventListener("click", function () { filteredQuestions().forEach(function (q) { expanded[q.id] = false; }); renderQuestionList(); });
+    $("#addCustomBtn").addEventListener("click", function () { openCustomModal(null); });
+
+    $("#questionList").addEventListener("click", function (e) {
+      var copyBtn = e.target.closest("[data-copy-code]");
+      if (copyBtn) { copyText(copyBtn.parentNode.querySelector("pre").textContent); return; }
+      var btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      var id = btn.closest(".qcard").dataset.id;
+      var act = btn.dataset.act;
+      if (act === "toggle") expanded[id] = !expanded[id];
+      else if (act === "mastered") setStatus(id, "mastered");
+      else if (act === "review") setStatus(id, "review");
+      else if (act === "wrong") toggleWrong(id);
+      else if (act === "notes") {
+        notesOpen[id] = !notesOpen[id]; renderQuestionList();
+        var ta = $('[data-note="' + cssEsc(id) + '"]'); if (ta) ta.focus();
+        return;
+      }
+      else if (act === "edit") { openCustomModal(id); return; }
+      else if (act === "delete") { deleteCustom(id); return; }
+      refreshAfterChange();
+    });
+    $("#questionList").addEventListener("input", function (e) {
+      var ta = e.target.closest("[data-note]");
+      if (!ta) return;
+      var id = ta.dataset.note;
+      if (ta.value.trim()) state.notes[id] = ta.value; else delete state.notes[id];
+      saveSoon();
+      var st = $('[data-note-status="' + cssEsc(id) + '"]');
+      if (st) st.textContent = "已自动保存 · " + fmtDate(Date.now()).slice(11);
+    });
+
+    $("#pickedBox").addEventListener("click", function (e) {
+      var copyBtn = e.target.closest("[data-copy-code]");
+      if (copyBtn) { copyText(copyBtn.parentNode.querySelector("pre").textContent); return; }
+      var btn = e.target.closest("[data-pick]");
+      if (!btn) return;
+      var act = btn.dataset.pick;
+      if (act === "close") pickedId = null;
+      else if (act === "reveal") pickedOpen = !pickedOpen;
+      else if (act === "again") { pickRandom(); return; }
+      else if (act === "mastered") setStatus(pickedId, "mastered");
+      else if (act === "review") setStatus(pickedId, "review");
+      else if (act === "wrong") toggleWrong(pickedId);
+      refreshAfterChange();
+    });
+  }
+
+  /* ======================= 自定义题目 ======================= */
+  var editingId = null;
+  function openCustomModal(id) {
+    editingId = id;
+    var q = id ? findQ(id) : null;
+    $("#customModalTitle").textContent = q ? "编辑自定义题目" : "添加自定义题目";
+    $("#cfCategory").innerHTML = CATEGORIES.map(function (c) { return "<option>" + esc(c) + "</option>"; }).join("");
+    $("#cfTitle").value = q ? q.title : "";
+    $("#cfCategory").value = q && CATEGORIES.indexOf(q.category) >= 0 ? q.category : CATEGORIES[0];
+    $("#cfDifficulty").value = q ? q.difficulty : "高频基础";
+    $("#cfPoints").value = q ? (q.keyPoints || []).join("\n") : "";
+    $("#cfFollow").value = q ? (q.followUp || "") : "";
+    $("#cfPitfall").value = q ? (q.pitfall || "") : "";
+    $("#cfCodeLang").value = q && q.code ? (q.code.language || "java") : "java";
+    $("#cfCode").value = q && q.code ? (q.code.content || "") : "";
+    $("#customOverlay").classList.add("open");
+    setTimeout(function () { $("#cfTitle").focus(); }, 30);
+  }
+  function closeCustomModal() { $("#customOverlay").classList.remove("open"); }
+  function saveCustom() {
+    var title = $("#cfTitle").value.trim();
+    var points = $("#cfPoints").value.split("\n").map(function (s) { return s.replace(/^\s*(?:[-*•]|\d+[.、)])\s*/, "").trim(); }).filter(Boolean);
+    if (!title) { toast("请填写题目标题"); $("#cfTitle").focus(); return; }
+    if (!points.length) { toast("请至少填写一条回答要点"); $("#cfPoints").focus(); return; }
+    var code = $("#cfCode").value.replace(/\s+$/, "");
+    var idx = -1;
+    if (editingId) state.custom.forEach(function (q, i) { if (q.id === editingId) idx = i; });
+    var data = {
+      id: editingId || uid("custom"),
+      category: $("#cfCategory").value,
+      difficulty: $("#cfDifficulty").value,
+      title: title,
+      keyPoints: points,
+      followUp: $("#cfFollow").value.trim(),
+      pitfall: $("#cfPitfall").value.trim(),
+      custom: true,
+      createdAt: idx >= 0 ? state.custom[idx].createdAt : Date.now()
+    };
+    if (code.trim()) data.code = { language: $("#cfCodeLang").value, content: code };
+    if (idx >= 0) { state.custom[idx] = data; toast("已保存修改"); }
+    else { state.custom.push(data); toast("已添加自定义题目"); }
+    save();
+    closeCustomModal();
+    refreshAfterChange();
+  }
+  function deleteCustom(id) {
+    var q = findQ(id);
+    if (!q) return;
+    if (!window.confirm("确定删除自定义题目「" + q.title + "」吗？它的笔记和掌握状态也会一起删除。")) return;
+    state.custom = state.custom.filter(function (x) { return x.id !== id; });
+    delete state.notes[id]; delete state.mastery[id]; delete state.wrong[id];
+    save();
+    toast("已删除");
+    refreshAfterChange();
+  }
+
+  /* ======================= 模拟面试 ======================= */
+  var mockSetup = { count: 5, scope: "all", category: CATEGORIES[0], timer: 180 };
+  var session = null;
+  var lastReport = null;
+  var tickHandle = null;
+  var pausedTotalAcc = 0, pausedTotalAt = null;
+
+  function renderMock() {
+    if (session) { renderMockSession(); return; }
+    if (lastReport) { renderMockReport(); return; }
+    renderMockSetup();
+  }
+  function segHtml(name, options, value) {
+    return '<div class="seg" data-setup="' + name + '">' + options.map(function (o) {
+      return '<button data-val="' + esc(o[0]) + '" class="' + (String(o[0]) === String(value) ? "active" : "") + '">' + esc(o[1]) + "</button>";
+    }).join("") + "</div>";
+  }
+  function scopeLabel(scope, cat) {
+    if (scope === "category") return "专题：" + cat;
+    if (scope === "wrong") return "错题本优先";
+    return "全部专题";
+  }
+  function renderMockSetup() {
+    var h = '<div class="card"><h2>限时模拟面试</h2><p class="hint">随机抽题、限时口述作答，再对照参考答案自评。结束后自动生成评分报告，未满分的题目默认自动进入错题本。</p>';
+    h += '<div class="setup-grid">';
+    h += '<div class="opt-group"><span class="opt-label">题目数量</span>' + segHtml("count", [[5, "5 题"], [10, "10 题"], [15, "15 题"]], mockSetup.count) + "</div>";
+    h += '<div class="opt-group"><span class="opt-label">每题限时</span>' + segHtml("timer", [[120, "每题 2 分钟"], [180, "每题 3 分钟"], [300, "每题 5 分钟"], [0, "不限时"]], mockSetup.timer) + "</div>";
+    h += '<div class="opt-group"><span class="opt-label">抽题范围</span>' + segHtml("scope", [["all", "全部专题"], ["category", "单个专题"], ["wrong", "错题本优先"]], mockSetup.scope) + "</div>";
+    if (mockSetup.scope === "category") {
+      h += '<label class="field">选择专题<select id="mockCatSel">' + CATEGORIES.map(function (c) { return '<option' + (c === mockSetup.category ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></label>";
+    } else if (mockSetup.scope === "wrong") {
+      h += '<div class="small muted" style="align-self:end">当前错题本（错题 + 待复习）共 ' + notebookCount() + " 题，优先从中抽取，不足时再用其他题目补齐。</div>";
+    } else {
+      h += '<div class="small muted" style="align-self:end">从全部 ' + allQuestions().length + " 道题（含自定义题）中随机抽取。</div>";
+    }
+    h += "</div>";
+    h += '<div class="row" style="margin-top:18px"><button class="btn primary" id="startMockBtn">▶ 开始模拟面试</button></div></div>';
+    h += historyHtml();
+    $("#view-mock").innerHTML = h;
+  }
+  function historyHtml() {
+    var hs = state.mockHistory;
+    var h = '<div class="card"><div class="between"><h2>历史模拟记录</h2>' + (hs.length ? '<button class="btn sm danger" id="clearHistoryBtn">清空记录</button>' : "") + "</div>";
+    if (!hs.length) { h += '<p class="hint" style="margin-top:8px">还没有完成过模拟面试。完成一次后，成绩会自动保存在这里。</p></div>'; return h; }
+    var avg = Math.round(hs.reduce(function (a, b) { return a + b.score; }, 0) / hs.length);
+    h += '<p class="hint" style="margin-top:6px">共 ' + hs.length + " 次，平均分 " + avg + " 分。</p>";
+    h += '<div class="tablewrap"><table><thead><tr><th>时间</th><th>题数</th><th>范围</th><th>限时</th><th>得分</th><th>用时</th><th>未满分</th><th></th></tr></thead><tbody>';
+    hs.slice().reverse().forEach(function (r) {
+      var miss = (r.items || []).filter(function (it) { return it.score < 100; }).length;
+      h += "<tr><td>" + esc(fmtDate(r.finishedAt)) + "</td><td>" + esc(r.count) + "</td><td>" + esc(scopeLabel(r.scope, r.category)) + "</td><td>" + (r.timer ? "每题 " + (r.timer / 60) + " 分钟" : "不限时") + "</td><td><b>" + esc(r.score) + "</b></td><td>" + esc(fmtDur(r.durationMs || 0)) + "</td><td>" + miss + '</td><td><button class="btn sm ghost" data-del-history="' + esc(r.id) + '">删除</button></td></tr>';
+    });
+    h += "</tbody></table></div></div>";
+    return h;
+  }
+
+  function startMock() {
+    var qs = allQuestions();
+    var picked = [];
+    if (mockSetup.scope === "category") {
+      picked = shuffle(qs.filter(function (q) { return q.category === mockSetup.category; }));
+    } else if (mockSetup.scope === "wrong") {
+      picked = shuffle(qs.filter(function (q) { return inNotebook(q.id); })).concat(shuffle(qs.filter(function (q) { return !inNotebook(q.id); })));
+    } else {
+      picked = shuffle(qs);
+    }
+    picked = picked.slice(0, Math.min(mockSetup.count, picked.length));
+    if (!picked.length) { toast("当前范围没有可抽取的题目"); return; }
+    if (picked.length < mockSetup.count) toast("该范围只有 " + picked.length + " 道题，本次按 " + picked.length + " 题进行");
+    session = {
+      ids: picked.map(function (q) { return q.id; }),
+      index: 0, timer: mockSetup.timer, scope: mockSetup.scope, category: mockSetup.category,
+      results: [], drafts: {}, revealed: false,
+      startedAt: Date.now(), qStartedAt: Date.now(), pausedAccum: 0, pausedAt: null, paused: false, overtimeNotified: false
+    };
+    pausedTotalAcc = 0; pausedTotalAt = null;
+    startTicker();
+    renderMockSession();
+    window.scrollTo({ top: 0 });
+  }
+  function qElapsedMs() {
+    var now = session.paused ? session.pausedAt : Date.now();
+    return now - session.qStartedAt - session.pausedAccum;
+  }
+  function pausedTotal() { return pausedTotalAcc + (pausedTotalAt ? Date.now() - pausedTotalAt : 0); }
+  function startTicker() { stopTicker(); tickHandle = setInterval(tick, 250); }
+  function stopTicker() { if (tickHandle) { clearInterval(tickHandle); tickHandle = null; } }
+  function tick() {
+    if (!session) { stopTicker(); return; }
+    var el = $("#mockTimer");
+    var total = $("#mockTotalTime");
+    if (total) total.textContent = fmtDur(Date.now() - session.startedAt - pausedTotal());
+    if (!el) return;
+    el.classList.toggle("paused", session.paused);
+    if (!session.timer) { el.textContent = fmtClock(qElapsedMs() / 1000); return; }
+    var rem = session.timer - qElapsedMs() / 1000;
+    if (rem <= 0) {
+      el.textContent = "超时 +" + fmtClock(-rem);
+      el.classList.add("warn");
+      if (!session.overtimeNotified && !session.paused) { session.overtimeNotified = true; toast("本题时间到，建议尽快作答并自评"); }
+    } else {
+      el.textContent = fmtClock(rem) + (session.paused ? " ⏸" : "");
+      el.classList.toggle("warn", rem < 30);
+    }
+  }
+
+  function renderMockSession() {
+    var q = findQ(session.ids[session.index]);
+    if (!q) {
+      session.ids.splice(session.index, 1);
+      if (!session.ids.length) { stopTicker(); session = null; renderMockSetup(); return; }
+      if (session.index >= session.ids.length) { finishMock(); return; }
+      q = findQ(session.ids[session.index]);
+    }
+    var n = session.ids.length;
+    var pct = Math.round(session.index / n * 100);
+    var h = '<div class="card"><div class="between">';
+    h += '<div><div class="muted small">第 ' + (session.index + 1) + " / " + n + " 题 · " + esc(scopeLabel(session.scope, session.category)) + '</div><div class="progress" style="width:220px;max-width:60vw;margin-top:6px"><span style="width:' + pct + '%"></span></div></div>';
+    h += '<div style="text-align:right"><div class="small muted">' + (session.timer ? "本题剩余" : "本题用时") + '</div><div class="mock-timer" id="mockTimer">--:--</div></div>';
+    h += "</div>";
+    h += '<div class="row" style="margin-top:10px"><button class="btn sm" id="pauseBtn">' + (session.paused ? "▶ 继续计时" : "⏸ 暂停计时") + '</button><button class="btn sm ghost danger" id="quitMockBtn">退出本次模拟</button><span class="spacer"></span><span class="small muted">总用时 <span id="mockTotalTime">-</span></span></div></div>';
+
+    h += '<div class="card"><div class="qmeta" style="margin-top:0"><span class="tag">' + esc(q.category) + '</span><span class="tag d-' + esc(q.difficulty) + '">' + esc(q.difficulty) + "</span>" + (q.custom ? '<span class="tag custom">自定义</span>' : "") + "</div>";
+    h += '<h2 style="font-size:19px;margin-top:10px">' + rich(q.title) + "</h2>";
+    h += '<p class="hint" style="margin-top:8px">建议像真实面试一样先口述 1～3 分钟，再把关键点写进草稿箱。</p>';
+    h += '<label class="field">答题要点草稿箱（仅本次模拟使用）<textarea class="ta" id="mockDraft" placeholder="写下你准备回答的关键词、分层结构或项目例子…">' + esc(session.drafts[q.id] || "") + "</textarea></label>";
+    h += '<div class="row" style="margin-top:12px"><button class="btn ' + (session.revealed ? "" : "primary") + '" id="revealBtn">' + (session.revealed ? "隐藏参考答案与追问" : "查看参考答案与追问") + "</button></div>";
+    if (session.revealed) h += answerHtml(q);
+    h += "</div>";
+
+    h += '<div class="card"><h3>对照参考答案，给自己的回答打分</h3><div class="rate-grid">';
+    h += '<button class="rate r0" data-rate="0"><b>没答出来 · 0 分</b><span>完全没思路或答错核心概念</span></button>';
+    h += '<button class="rate r60" data-rate="60"><b>部分答出 · 60 分</b><span>答到部分要点，缺少原理或落地细节</span></button>';
+    h += '<button class="rate r100" data-rate="100"><b>完整掌握 · 100 分</b><span>要点完整，能应对追问并联系实践</span></button>';
+    h += "</div>";
+    if (session.results.length) h += '<div class="row" style="margin-top:12px"><button class="btn sm ghost" id="undoRateBtn">↩ 返回修改上一题评分</button></div>';
+    h += "</div>";
+    $("#view-mock").innerHTML = h;
+    tick();
+  }
+
+  function resetQuestionTimer() {
+    session.qStartedAt = Date.now();
+    session.pausedAccum = 0;
+    session.revealed = false;
+    session.overtimeNotified = false;
+    if (session.paused) session.pausedAt = Date.now();
+  }
+  function rateCurrent(score) {
+    var qid = session.ids[session.index];
+    var q = findQ(qid);
+    session.results.push({ id: qid, score: score, timeMs: qElapsedMs(), title: q ? q.title : "", category: q ? q.category : "" });
+    if (session.index + 1 >= session.ids.length) { finishMock(); return; }
+    session.index++;
+    resetQuestionTimer();
+    renderMockSession();
+    window.scrollTo({ top: 0 });
+  }
+
+  function finishMock() {
+    stopTicker();
+    var items = session.results;
+    var score = items.length ? Math.round(items.reduce(function (a, b) { return a + b.score; }, 0) / items.length) : 0;
+    var durationMs = Date.now() - session.startedAt - pausedTotal();
+    var missed = items.filter(function (it) { return it.score < 100; });
+    var added = [];
+    missed.forEach(function (it) { if (!state.wrong[it.id]) { state.wrong[it.id] = Date.now(); added.push(it.id); } });
+    var record = {
+      id: uid("mock"), finishedAt: Date.now(), count: items.length, scope: session.scope, category: session.category,
+      timer: session.timer, score: score, durationMs: durationMs,
+      items: items.map(function (it) { return { id: it.id, score: it.score, timeMs: it.timeMs }; })
+    };
+    state.mockHistory.push(record);
+    save();
+    lastReport = { record: record, items: items, missed: missed, added: added, autoAdd: true, drafts: session.drafts };
+    session = null;
+    pausedTotalAcc = 0; pausedTotalAt = null;
+    renderMockReport();
+    window.scrollTo({ top: 0 });
+  }
+
+  function renderMockReport() {
+    var r = lastReport, rec = r.record;
+    var full = r.items.filter(function (it) { return it.score === 100; }).length;
+    var partial = r.items.filter(function (it) { return it.score === 60; }).length;
+    var zero = r.items.filter(function (it) { return it.score === 0; }).length;
+    var tone = rec.score >= 85 ? "var(--ok)" : rec.score >= 60 ? "var(--warn)" : "var(--bad)";
+    var comment = rec.score >= 85 ? "掌握得很扎实，可以重点打磨项目深挖和表达节奏。" : rec.score >= 60 ? "基础不错，把部分答出的题补全原理和落地细节。" : "这一轮暴露了不少盲区，建议先回到题库把错题逐个过一遍。";
+    var h = '<div class="card"><div class="between"><h2>模拟面试评分报告</h2><span class="small muted">' + esc(fmtDate(rec.finishedAt)) + "</span></div>";
+    h += '<div class="row" style="gap:28px;margin-top:12px;align-items:center"><div><div class="score-big" style="color:' + tone + '">' + rec.score + '<span style="font-size:18px;color:var(--muted);font-weight:500"> / 100</span></div><div class="small muted">综合得分</div></div>';
+    h += '<div class="small"><div>题目数量：<b>' + rec.count + "</b> 题 · " + esc(scopeLabel(rec.scope, rec.category)) + "</div><div>总用时：<b>" + esc(fmtDur(rec.durationMs)) + "</b></div><div>完整掌握 " + full + " · 部分答出 " + partial + " · 没答出来 " + zero + "</div></div></div>";
+    h += '<p class="hint" style="margin-top:12px">' + comment + "</p></div>";
+
+    var byCat = {};
+    r.items.forEach(function (it) { var c = it.category || "未知"; (byCat[c] = byCat[c] || []).push(it.score); });
+    h += '<div class="card"><h2>各专题得分</h2><div class="bars" style="margin-top:10px">';
+    Object.keys(byCat).forEach(function (c) {
+      var arr = byCat[c];
+      var avg = Math.round(arr.reduce(function (a, b) { return a + b; }, 0) / arr.length);
+      h += '<div class="bar-row"><span>' + esc(c) + '</span><div class="bar"><span style="width:' + avg + '%"></span></div><span class="bar-meta">' + avg + " 分 · " + arr.length + " 题</span></div>";
+    });
+    h += "</div></div>";
+
+    h += '<div class="card"><div class="between"><h2>未满分题目（' + r.missed.length + "）</h2>";
+    if (r.missed.length) h += '<label class="check"><input type="checkbox" id="autoAddWrong"' + (r.autoAdd ? " checked" : "") + "> 自动将未满分题目加入错题本</label>";
+    h += "</div>";
+    if (!r.missed.length) h += '<p class="hint" style="margin-top:8px">全部题目都完整掌握了，很棒！</p>';
+    r.missed.forEach(function (it) {
+      var q = findQ(it.id);
+      h += '<div class="qcard" style="margin-top:10px"><div class="qtitle" data-report-toggle="' + esc(it.id) + '">' + rich(it.title || (q && q.title) || "（题目已删除）") + "</div>";
+      h += '<div class="qmeta"><span class="tag">' + esc(it.category) + '</span><span class="tag ' + (it.score === 0 ? "s-wrong" : "s-review") + '">' + (it.score === 0 ? "没答出来 · 0 分" : "部分答出 · 60 分") + '</span><span class="tag">用时 ' + esc(fmtDur(it.timeMs)) + "</span>" + (isWrong(it.id) ? '<span class="tag s-wrong">已在错题本</span>' : "") + "</div>";
+      if (r.drafts[it.id]) h += '<div class="callout small draft-box"><b>我的草稿：</b>' + esc(r.drafts[it.id]) + "</div>";
+      if (q) {
+        if (expanded["report:" + it.id]) h += answerHtml(q);
+        else h += '<div class="qactions"><button class="btn sm" data-report-toggle="' + esc(it.id) + '">查看参考答案</button></div>';
+      }
+      h += "</div>";
+    });
+    h += "</div>";
+    h += '<div class="row" style="margin-bottom:16px"><button class="btn primary" id="againMockBtn">再来一轮</button><button class="btn" id="gotoWrongBtn">去错题本复习</button></div>';
+    h += historyHtml();
+    $("#view-mock").innerHTML = h;
+  }
+
+  function bindMock() {
+    var root = $("#view-mock");
+    root.addEventListener("click", function (e) {
+      var copyBtn = e.target.closest("[data-copy-code]");
+      if (copyBtn) { copyText(copyBtn.parentNode.querySelector("pre").textContent); return; }
+      var segBtn = e.target.closest("[data-setup] button");
+      if (segBtn) {
+        var name = segBtn.parentNode.dataset.setup;
+        var v = segBtn.dataset.val;
+        mockSetup[name] = name === "scope" ? v : Number(v);
+        renderMockSetup(); return;
+      }
+      if (e.target.closest("#startMockBtn")) { startMock(); return; }
+      if (e.target.closest("#pauseBtn") && session) {
+        if (session.paused) {
+          var d = Date.now() - session.pausedAt;
+          session.pausedAccum += d; pausedTotalAcc += d; pausedTotalAt = null;
+          session.paused = false; session.pausedAt = null;
+        } else {
+          session.paused = true; session.pausedAt = Date.now(); pausedTotalAt = Date.now();
+        }
+        renderMockSession(); return;
+      }
+      if (e.target.closest("#quitMockBtn") && session) {
+        if (window.confirm("确定退出本次模拟面试吗？本次作答不会计入历史记录。")) { stopTicker(); session = null; pausedTotalAcc = 0; pausedTotalAt = null; renderMockSetup(); }
+        return;
+      }
+      if (e.target.closest("#revealBtn") && session) { session.revealed = !session.revealed; renderMockSession(); return; }
+      var rate = e.target.closest("[data-rate]");
+      if (rate && session) { rateCurrent(Number(rate.dataset.rate)); return; }
+      if (e.target.closest("#undoRateBtn") && session) {
+        var prev = session.results.pop();
+        if (prev) {
+          var pi = session.ids.indexOf(prev.id);
+          session.index = pi >= 0 ? pi : Math.max(0, session.index - 1);
+          resetQuestionTimer(); renderMockSession();
+        }
+        return;
+      }
+      var rt = e.target.closest("[data-report-toggle]");
+      if (rt && lastReport) { var k = "report:" + rt.dataset.reportToggle; expanded[k] = !expanded[k]; renderMockReport(); return; }
+      if (e.target.closest("#againMockBtn")) { lastReport = null; renderMockSetup(); return; }
+      if (e.target.closest("#gotoWrongBtn")) { lastReport = null; state.prefs.bankView = "wrong"; save(); showView("bank"); return; }
+      if (e.target.closest("#clearHistoryBtn")) {
+        if (window.confirm("确定清空全部历史模拟记录吗？")) { state.mockHistory = []; save(); renderMock(); }
+        return;
+      }
+      var dh = e.target.closest("[data-del-history]");
+      if (dh) { state.mockHistory = state.mockHistory.filter(function (x) { return x.id !== dh.dataset.delHistory; }); save(); renderMock(); return; }
+    });
+    root.addEventListener("change", function (e) {
+      if (e.target.id === "mockCatSel") mockSetup.category = e.target.value;
+      if (e.target.id === "autoAddWrong" && lastReport) {
+        var on = e.target.checked;
+        lastReport.autoAdd = on;
+        if (on) {
+          lastReport.added = [];
+          lastReport.missed.forEach(function (it) { if (!state.wrong[it.id]) { state.wrong[it.id] = Date.now(); lastReport.added.push(it.id); } });
+          toast("已将未满分题目加入错题本");
+        } else {
+          lastReport.added.forEach(function (id) { delete state.wrong[id]; });
+          lastReport.added = [];
+          toast("已撤销本次自动加入的错题");
+        }
+        save(); renderMockReport();
+      }
+    });
+    root.addEventListener("input", function (e) {
+      if (e.target.id === "mockDraft" && session) session.drafts[session.ids[session.index]] = e.target.value;
+    });
+  }
+
+  /* ======================= 项目深挖 ======================= */
+  function renderProject() {
+    var star = [
+      ["背景与规模（20 秒）", "交代业务场景、用户或数据量级、你负责的核心模块，不要从登录注册开始流水账。"],
+      ["核心痛点与瓶颈（30 秒）", "说清当时遇到了什么硬问题：慢查询、并发超卖、内存溢出、第三方超时，还是历史代码耦合。"],
+      ["方案选型与取舍（60 秒）", "讲出你对比了哪两个方案、为什么选当前方案、牺牲了什么以及怎么兜底（这是最加分的部分）。"],
+      ["可验证的结果（20 秒）", "给出优化前后的 RT、QPS、报错率、导出耗时或人工排查成本变化，哪怕是量级对比也比空泛说「提升很大」强。"]
+    ];
+    var h = '<div class="card"><h2>项目深挖 4 步结构（STAR + 量化）</h2><p class="hint">工作 5 年以上的 Java 面试，八股文只决定过不过初筛，真正决定定级和薪资的是能不能把做过的业务讲出技术复杂度和取舍依据。</p><ol class="steps">';
+    star.forEach(function (s, i) { h += '<li><span class="num">' + (i + 1) + '</span><div><b>' + esc(s[0]) + '</b><div class="muted">' + esc(s[1]) + "</div></div></li>"; });
+    h += "</ol></div>";
+    h += '<div class="card"><h2>高频业务场景连环追问对照</h2><div class="tablewrap"><table><thead><tr><th>典型业务场景</th><th>面试官常怎么追问</th><th>推荐拆解角度</th><th>可落地的量化口径</th></tr></thead><tbody>';
+    BUILTIN.PROJECT_SCENARIOS.forEach(function (p) {
+      h += "<tr><td>" + rich(p.scene) + "</td><td>" + rich(p.interviewerAsk) + "</td><td>" + rich(p.answerFrame) + "</td><td>" + rich(p.metric) + "</td></tr>";
+    });
+    h += "</tbody></table></div></div>";
+    var draft = state.projectDraft == null ? PROJECT_DRAFT_TEMPLATE : state.projectDraft;
+    h += '<div class="card"><div class="between"><h2>我的项目讲述草稿</h2><div class="row"><button class="btn sm" id="copyDraftBtn">复制草稿</button><button class="btn sm ghost" id="resetDraftBtn">恢复模板</button></div></div>';
+    h += '<p class="hint" style="margin-top:6px">已预填 3 分钟项目讲述骨架，把【】里的内容替换成你自己的项目，修改会自动保存到本地。</p>';
+    h += '<textarea class="ta" id="projectDraft" style="min-height:220px">' + esc(draft) + '</textarea><div class="note-status" id="draftStatus"></div></div>';
+    $("#view-project").innerHTML = h;
+    $("#copyDraftBtn").addEventListener("click", function () { copyText($("#projectDraft").value); });
+    $("#resetDraftBtn").addEventListener("click", function () {
+      if (window.confirm("恢复为默认模板？当前草稿内容会被覆盖。")) { state.projectDraft = PROJECT_DRAFT_TEMPLATE; save(); $("#projectDraft").value = PROJECT_DRAFT_TEMPLATE; }
+    });
+    $("#projectDraft").addEventListener("input", function (e) { state.projectDraft = e.target.value; saveSoon(); $("#draftStatus").textContent = "已自动保存 · " + fmtDate(Date.now()).slice(11); });
+  }
+
+  /* ======================= 手写与排查 ======================= */
+  var snippetTab = "singleton";
+  function renderCode() {
+    var h = '<div class="card"><h2>线上故障排查标准命令链</h2><p class="hint">面试被问到线上排查时，按「定位进程 → 线程栈 → GC/内存 → 在线诊断」的顺序讲，比罗列命令更有条理。点击命令右侧按钮可复制。</p><ol class="steps">';
+    TROUBLE_STEPS.forEach(function (s, i) {
+      h += '<li><span class="num">' + (i + 1) + '</span><div><b>' + esc(s.title) + '</b><div class="muted">' + rich(s.detail) + '</div><div class="cmds">';
+      s.cmds.forEach(function (c) { h += '<div class="cmd"><code>' + esc(c) + '</code><button class="btn sm" data-copy-cmd="1">复制</button></div>'; });
+      h += "</div></div></li>";
+    });
+    h += "</ol></div>";
+    h += '<div class="card"><h2>高频手写代码与脚本模板</h2><div class="seg" id="snippetSeg" style="margin:8px 0 12px">' + SNIPPET_ORDER.map(function (s) {
+      return '<button data-snip="' + s[0] + '" class="' + (s[0] === snippetTab ? "active" : "") + '">' + esc(s[1]) + "</button>";
+    }).join("") + '</div><div id="snippetBox"></div></div>';
+    $("#view-code").innerHTML = h;
+    renderSnippet();
+  }
+  function renderSnippet() {
+    var s = SNIPPETS[snippetTab];
+    if (!s) return;
+    var lang = s.language || "java";
+    $("#snippetBox").innerHTML = '<div class="between"><h3>' + esc(s.title) + '</h3><div class="row"><span class="tag">' + esc(lang) + '</span><button class="btn sm" data-copy-snippet="1">复制代码</button></div></div>' +
+      '<div class="callout follow" style="margin-top:8px">' + rich(s.summary) + "</div>" +
+      '<pre class="code"><code>' + highlight(s.code, lang) + "</code></pre>";
+  }
+  function bindCode() {
+    $("#view-code").addEventListener("click", function (e) {
+      var sb = e.target.closest("[data-snip]");
+      if (sb) {
+        snippetTab = sb.dataset.snip;
+        $all("#snippetSeg button").forEach(function (x) { x.classList.toggle("active", x.dataset.snip === snippetTab); });
+        renderSnippet(); return;
+      }
+      var c = e.target.closest("[data-copy-cmd]");
+      if (c) { copyText(c.parentNode.querySelector("code").textContent); return; }
+      if (e.target.closest("[data-copy-snippet]")) copyText(SNIPPETS[snippetTab].code);
+    });
+  }
+
+  /* ======================= 冲刺计划 ======================= */
+  function renderPlan() {
+    var plan = BUILTIN.SPRINT_PLAN;
+    var done = plan.filter(function (_, i) { return state.sprint[i]; }).length;
+    var pct = Math.round(done / plan.length * 100);
+    var h = '<div class="card"><div class="between"><h2>7 天冲刺复习节奏</h2><span class="muted small">已完成 ' + done + " / " + plan.length + " 天 · " + pct + '%</span></div>';
+    h += '<p class="hint" style="margin-top:6px">每天投入 1.5 到 2 小时即可跑完一轮核心知识与项目复盘，最后一天集中做口述模拟，避免只看不说导致面试现场卡壳。勾选状态会自动保存。</p>';
+    h += '<div class="progress"><span style="width:' + pct + '%"></span></div><div style="margin-top:8px">';
+    plan.forEach(function (r, i) {
+      var d = !!state.sprint[i];
+      h += '<label class="sprint-row' + (d ? " done" : "") + '"><input type="checkbox" data-day="' + i + '"' + (d ? " checked" : "") + '><span class="sday"><b>' + esc(r.day) + '</b></span><span class="sbody"><div class="sfocus"><b>' + esc(r.focus) + '</b></div><div class="muted small">' + rich(r.task) + '</div><div class="small" style="margin-top:2px">当天产出：' + rich(r.output) + "</div></span></label>";
+    });
+    h += "</div></div>";
+    var tips = [
+      "遇到不会的底层源码不要硬编，先说出已知的原理边界，再给排查或验证思路。",
+      "回答场景题先反问 1 到 2 个约束条件（如 QPS、一致性要求、允许延迟），再给分层方案。",
+      "反问环节优先问团队当前技术栈、核心业务痛点和岗位 3 个月内的预期产出，体现工程成熟度。"
+    ];
+    h += '<div class="card"><h2>面试临场提醒</h2><ul style="margin:8px 0 0;padding-left:20px">' + tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
+    $("#view-plan").innerHTML = h;
+  }
+  function bindPlan() {
+    $("#view-plan").addEventListener("change", function (e) {
+      var cb = e.target.closest("[data-day]");
+      if (!cb) return;
+      if (cb.checked) state.sprint[cb.dataset.day] = true; else delete state.sprint[cb.dataset.day];
+      save(); renderPlan();
+    });
+  }
+
+  /* ======================= 导出 / 导入 ======================= */
+  function mdStrip(s) { return String(s == null ? "" : s).replace(/\r/g, ""); }
+  function questionToMd(q, idx) {
+    var s = statusOf(q.id);
+    var lines = [];
+    lines.push("### " + (idx + 1) + ". " + mdStrip(q.title));
+    lines.push("");
+    var meta = "- 专题：" + q.category + " ｜ 难度：" + q.difficulty + " ｜ 掌握状态：" + STATUS_LABEL[s];
+    if (isWrong(q.id)) meta += " ｜ 📕 错题本";
+    if (q.custom) meta += " ｜ 自定义题";
+    lines.push(meta);
+    lines.push("");
+    lines.push("**参考回答要点**");
+    lines.push("");
+    (q.keyPoints || []).forEach(function (k) { lines.push("- " + mdStrip(k)); });
+    lines.push("");
+    if (q.followUp) { lines.push("**面试官追问**：" + mdStrip(q.followUp)); lines.push(""); }
+    if (q.pitfall) { lines.push("**常见踩坑 / 加分点**：" + mdStrip(q.pitfall)); lines.push(""); }
+    if (q.code && q.code.content) { lines.push(BT + BT + BT + (q.code.language || "")); lines.push(q.code.content); lines.push(BT + BT + BT); lines.push(""); }
+    var note = state.notes[q.id];
+    if (note && note.trim()) {
+      lines.push("**我的笔记**");
+      lines.push("");
+      note.split("\n").forEach(function (l) { lines.push("> " + l); });
+      lines.push("");
+    }
+    return lines.join("\n");
+  }
+  function exportMarkdown(list, label) {
+    if (!list.length) { toast("当前没有可导出的题目"); return; }
+    var out = ["# Java 后端面试 · " + label, "", "> 导出时间：" + fmtDate(Date.now()) + " ｜ 共 " + list.length + " 道题", ""];
+    CATEGORIES.forEach(function (c) {
+      var sub = list.filter(function (q) { return q.category === c; });
+      if (!sub.length) return;
+      out.push("## " + c + "（" + sub.length + " 题）");
+      out.push("");
+      sub.forEach(function (q, i) { out.push(questionToMd(q, i)); });
+    });
+    var other = list.filter(function (q) { return CATEGORIES.indexOf(q.category) === -1; });
+    if (other.length) { out.push("## 其他"); out.push(""); other.forEach(function (q, i) { out.push(questionToMd(q, i)); }); }
+    download("java-interview-" + label.replace(/[\\/:*?"<>|\s]/g, "") + "-" + fileStamp() + ".md", out.join("\n"), "text/markdown;charset=utf-8");
+    toast("已导出 " + list.length + " 道题的 Markdown");
+  }
+  function exportJson() {
+    var backup = {
+      app: "java-interview-workbench",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      data: {
+        theme: state.theme, mastery: state.mastery, wrong: state.wrong, notes: state.notes, custom: state.custom,
+        sprint: state.sprint, projectDraft: state.projectDraft, mockHistory: state.mockHistory, prefs: state.prefs
+      }
+    };
+    download("java-interview-backup-" + fileStamp() + ".json", JSON.stringify(backup, null, 2), "application/json;charset=utf-8");
+    toast("已导出 JSON 备份");
+  }
+
+  var pendingImport = null;
+  function handleImportFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var obj;
+      try { obj = JSON.parse(String(reader.result)); } catch (e) { toast("文件不是有效的 JSON"); return; }
+      var d = obj && obj.data && typeof obj.data === "object" ? obj.data : obj;
+      if (!d || typeof d !== "object" || !(d.custom || d.mastery || d.notes || d.wrong || d.mockHistory || d.sprint || typeof d.projectDraft === "string")) {
+        toast("没有识别到可导入的数据"); return;
+      }
+      pendingImport = obj;
+      var customCount = Array.isArray(d.custom) ? d.custom.length : 0;
+      var noteCount = d.notes && typeof d.notes === "object" ? Object.keys(d.notes).length : 0;
+      var wrongCount = d.wrong && typeof d.wrong === "object" ? Object.keys(d.wrong).length : 0;
+      var histCount = Array.isArray(d.mockHistory) ? d.mockHistory.length : 0;
+      $("#importSummary").innerHTML = "文件：<b>" + esc(file.name) + "</b><br>包含自定义题 " + customCount + " 道、笔记 " + noteCount + " 条、错题标记 " + wrongCount + " 条、模拟记录 " + histCount + " 次。";
+      $("#importOverlay").classList.add("open");
+    };
+    reader.onerror = function () { toast("读取文件失败"); };
+    reader.readAsText(file, "utf-8");
+  }
+  function applyImport(replace) {
+    if (!pendingImport) return;
+    state = mergeStateObj(state, pendingImport, replace);
+    save();
+    pendingImport = null;
+    $("#importOverlay").classList.remove("open");
+    initTheme();
+    toast(replace ? "已恢复备份数据" : "已合并导入数据");
+    renderIO();
+    renderDashboard();
+  }
+
+  function renderIO() {
+    var nb = allQuestions().filter(function (q) { return inNotebook(q.id); });
+    var h = '<div class="card"><h2>导出 Markdown</h2><p class="hint">导出的 Markdown 包含题目、参考要点、追问、踩坑提示、代码、掌握状态和个人笔记，可以用任意 Markdown 编辑器打开或打印。「当前筛选题库」按刷题页当前的筛选条件和错题本视图导出。</p><div class="row">';
+    h += '<button class="btn" id="expWrongMdBtn">导出错题本（' + nb.length + " 题）</button>";
+    h += '<button class="btn" id="expFilteredMdBtn">导出当前筛选题库（' + filteredQuestions().length + " 题）</button>";
+    h += '<button class="btn" id="expAllMdBtn">导出全部题库（' + allQuestions().length + " 题）</button>";
+    h += "</div></div>";
+    h += '<div class="card"><h2>JSON 备份与分享</h2><p class="hint">JSON 备份包含自定义题目、个人笔记、错题本、掌握状态、冲刺打卡、项目草稿和模拟面试历史。把文件发给朋友，对方导入后即可共享你的自定义题集。导入时可选择「合并」（保留本地记录并加入文件内容）或「恢复」（用文件覆盖本地记录）。</p><div class="row">';
+    h += '<button class="btn primary" id="expJsonBtn">导出 JSON 备份</button>';
+    h += '<button class="btn" id="impJsonBtn">导入 JSON</button><input type="file" id="impFile" accept=".json,application/json" style="display:none">';
+    h += "</div></div>";
+    h += '<div class="card"><h2>本地数据</h2><p class="hint">所有学习记录都只保存在当前浏览器的 localStorage 中，不会上传到任何服务器。换浏览器或清理缓存前，建议先导出 JSON 备份。' + (storageOK ? "" : '<br><b style="color:var(--bad)">当前浏览器无法使用本地存储，记录可能无法保存。</b>') + "</p>";
+    h += '<div class="row"><span class="small muted">自定义题 ' + state.custom.length + " 道 · 笔记 " + Object.keys(state.notes).length + " 条 · 模拟记录 " + state.mockHistory.length + ' 次</span><span class="spacer"></span><button class="btn sm danger" id="resetAllBtn">清空本地学习记录</button></div></div>';
+    $("#view-io").innerHTML = h;
+    $("#expWrongMdBtn").addEventListener("click", function () { exportMarkdown(nb, "错题本"); });
+    $("#expFilteredMdBtn").addEventListener("click", function () { exportMarkdown(filteredQuestions(), bankView === "wrong" ? "错题本筛选结果" : "当前筛选题库"); });
+    $("#expAllMdBtn").addEventListener("click", function () { exportMarkdown(allQuestions(), "全部题库"); });
+    $("#expJsonBtn").addEventListener("click", exportJson);
+    $("#impJsonBtn").addEventListener("click", function () { $("#impFile").value = ""; $("#impFile").click(); });
+    $("#impFile").addEventListener("change", function (e) { if (e.target.files && e.target.files[0]) handleImportFile(e.target.files[0]); });
+    $("#resetAllBtn").addEventListener("click", function () {
+      if (!window.confirm("确定清空本地学习记录吗？自定义题、笔记、错题本、掌握状态、冲刺打卡和模拟记录都会被删除，建议先导出备份。")) return;
+      var theme = state.theme;
+      state = defaultState(); state.theme = theme;
+      save(); toast("已清空本地学习记录"); renderIO(); renderDashboard();
+    });
+  }
+
+  /* ======================= 初始化 ======================= */
+  function init() {
+    state = loadState();
+    initTheme();
+    $("#themeBtn").addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      state.theme = next; save(); applyTheme(next);
+    });
+    $all(".tab").forEach(function (b) { b.addEventListener("click", function () { showView(b.dataset.view); }); });
+    $("#headerAddBtn").addEventListener("click", function () { openCustomModal(null); });
+    $("#backTopBtn").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+    bindBank();
+    bindMock();
+    bindCode();
+    bindPlan();
+
+    $("#customSaveBtn").addEventListener("click", saveCustom);
+    $("#customCancelBtn").addEventListener("click", closeCustomModal);
+    $("#customCloseBtn").addEventListener("click", closeCustomModal);
+    $("#customOverlay").addEventListener("click", function (e) { if (e.target.id === "customOverlay") closeCustomModal(); });
+    $("#importMergeBtn").addEventListener("click", function () { applyImport(false); });
+    $("#importReplaceBtn").addEventListener("click", function () { if (window.confirm("恢复会用备份覆盖当前本地记录，确定继续吗？")) applyImport(true); });
+    $("#importCancelBtn").addEventListener("click", function () { pendingImport = null; $("#importOverlay").classList.remove("open"); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { closeCustomModal(); $("#importOverlay").classList.remove("open"); }
+    });
+    window.addEventListener("beforeunload", function () { clearTimeout(saveTimer); save(); });
+
+    showView("bank");
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+
+</script>
+</body>
+</html>
